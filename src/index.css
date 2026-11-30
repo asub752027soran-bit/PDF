@@ -1,3 +1,52 @@
 @import "tailwindcss";
 
 @custom-variant dark (&:where(.dark, .dark *));
+
+/* Ad Layout Stability & Auto Ads Safeguards
+   Prevents injected ad wrappers (.google-auto-placed / ins.adsbygoogle) from
+   squishing flex sidebars, breaking CSS Grid card columns, or causing horizontal overflow. */
+html,
+body {
+  overflow-x: clip;
+}
+
+.google-auto-placed,
+ins.adsbygoogle {
+  max-width: 100% !important;
+  box-sizing: border-box !important;
+}
+
+.grid > .google-auto-placed,
+.grid > ins.adsbygoogle {
+  grid-column: 1 / -1 !important;
+  width: 100% !important;
+  max-width: 100% !important;
+}
+
+.app-workspace-row > .google-auto-placed,
+.app-workspace-row > ins.adsbygoogle {
+  flex: 0 0 100% !important;
+  width: 100% !important;
+  max-width: 100% !important;
+}
+
+@media (min-width: 1024px) {
+  .tool-layout-row {
+    flex-wrap: wrap;
+  }
+
+  .tool-layout-row > .google-auto-placed,
+  .tool-layout-row > ins.adsbygoogle {
+    flex: 0 0 100% !important;
+    width: 100% !important;
+    max-width: 100% !important;
+  }
+}
+
+/* Keep Auto Ads out of fixed navigation headers and interactive dropzone/tool cards */
+header .google-auto-placed,
+nav .google-auto-placed,
+.hero-dropzone .google-auto-placed,
+.tool-card .google-auto-placed {
+  display: none !important;
+}

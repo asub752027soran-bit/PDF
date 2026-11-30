@@ -201,7 +201,7 @@ export const AdSpace: React.FC<AdSpaceProps> = ({
       data-preset={activePresetKey}
       data-loaded="true"
       style={containerStyles}
-      className={`ad-space-container relative mx-auto transition-opacity duration-300 ${className}`}
+      className={`ad-space-container relative mx-auto max-w-full overflow-hidden transition-opacity duration-300 ${className}`}
     >
       {showLabel && (
         <div className="text-[10px] uppercase font-bold tracking-wider text-slate-400 dark:text-slate-500 mb-1 px-1">

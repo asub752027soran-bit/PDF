@@ -601,7 +601,7 @@ export default function App() {
   };
 
   return (
-    <div className="min-h-screen bg-slate-50 dark:bg-slate-950 text-slate-800 dark:text-slate-100 flex flex-col font-sans transition-colors duration-200">
+    <div className="min-h-screen bg-slate-50 dark:bg-slate-950 text-slate-800 dark:text-slate-100 flex flex-col font-sans transition-colors duration-200 overflow-x-clip">
       
       {/* Announcement Bar */}
       {adminConfig.announcementBar.enabled && adminConfig.announcementBar.text && (
@@ -669,7 +669,7 @@ export default function App() {
       )}
 
       {/* Main Content Layout */}
-      <div className="flex-1 flex overflow-hidden">
+      <div className="app-workspace-row flex-1 flex flex-wrap min-w-0">
         
         {/* Left Sidebar for Homepage */}
         {!activeToolId && !activePage && !isNotFound && (
@@ -684,7 +684,7 @@ export default function App() {
         )}
 
         {/* Main Content Workspace */}
-        <main className="flex-1 flex flex-col p-4 sm:p-6 gap-6 overflow-y-auto">
+        <main className="flex-1 min-w-0 flex flex-col p-4 sm:p-6 gap-6">
           
           {/* HOMEPAGE VIEW */}
           {!activeToolId && !activePage && !isNotFound && (

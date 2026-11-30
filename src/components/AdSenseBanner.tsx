@@ -168,15 +168,15 @@ export const AdSenseBanner: React.FC<AdSenseBannerProps> = ({
         </div>
       )}
 
-      <div className={`relative overflow-hidden ${containerStyle}`}>
+      <div className={`relative overflow-hidden max-w-full ${containerStyle}`}>
         <ins
           ref={adRef}
-          className="adsbygoogle block w-full text-center"
+          className="adsbygoogle block w-full max-w-full text-center mx-auto"
           style={{ display: 'block' }}
           data-ad-client={trimmedClient}
           data-ad-slot={trimmedSlot}
           data-ad-format={adFormat}
-          data-full-width-responsive="true"
+          data-full-width-responsive="false"
         />
       </div>
     </div>

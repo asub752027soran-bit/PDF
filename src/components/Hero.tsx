@@ -22,7 +22,7 @@ export const Hero: React.FC<HeroProps> = ({ searchQuery, setSearchQuery, onQuick
     <div className="space-y-4 mb-6">
       
       {/* High Density Drag & Drop Area */}
-      <div className="h-40 bg-white dark:bg-slate-900 border-2 border-dashed border-blue-300 dark:border-blue-800/80 rounded-2xl flex flex-col items-center justify-center gap-3 bg-gradient-to-br from-white via-slate-50 to-blue-50/60 dark:from-slate-900 dark:to-slate-900/90 group hover:border-blue-500 transition-colors shrink-0 shadow-xs relative overflow-hidden">
+      <div className="hero-dropzone h-40 bg-white dark:bg-slate-900 border-2 border-dashed border-blue-300 dark:border-blue-800/80 rounded-2xl flex flex-col items-center justify-center gap-3 bg-gradient-to-br from-white via-slate-50 to-blue-50/60 dark:from-slate-900 dark:to-slate-900/90 group hover:border-blue-500 transition-colors shrink-0 shadow-xs relative overflow-hidden">
         
         <label className="w-full h-full flex flex-col items-center justify-center cursor-pointer p-4 z-10">
           <input

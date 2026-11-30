@@ -198,7 +198,7 @@ export const ToolPageLayout: React.FC<ToolPageLayoutProps> = ({
   const showTopLeaderboard = canRenderTopLeaderboard;
   const showInlineBanner = canRenderInlineBanner;
   const showSidebarAdCard = canRenderSidebarAd && sidebarHasLiveAd;
-  const showSidebar = isSidebarMode || showSidebarAdCard;
+  const showSidebar = isSidebarMode || canRenderSidebarAd;
   const showBottomLeaderboard = canRenderTopLeaderboard;
 
   const h1 = seoDetail?.h1 || tool.name;
@@ -246,10 +246,10 @@ export const ToolPageLayout: React.FC<ToolPageLayoutProps> = ({
         </div>
       )}
 
-      <div className={`flex flex-col ${showSidebar ? 'lg:flex-row gap-8 items-start' : 'gap-8'}`}>
+      <div className={`tool-layout-row flex flex-col ${showSidebar ? 'lg:flex-row gap-8 items-start' : 'gap-8'}`}>
         
         {/* Main Content Area */}
-        <div className="flex-1 min-w-0 space-y-8 w-full">
+        <div className="flex-1 min-w-0 space-y-8 w-full lg:w-auto">
           
           {/* Breadcrumbs Navigation */}
           <nav aria-label="Breadcrumb" className="flex items-center gap-1.5 text-xs text-slate-500 dark:text-slate-400 font-medium">

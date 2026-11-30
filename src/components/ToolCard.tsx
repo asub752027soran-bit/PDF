@@ -53,7 +53,7 @@ export const ToolCard: React.FC<ToolCardProps> = ({ tool, customBadge, usageCoun
   return (
     <div
       onClick={() => onSelect(tool.id)}
-      className={`group p-4 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl hover:shadow-md transition-all cursor-pointer flex flex-col justify-between border-t-4 ${getTopBorderClass()}`}
+      className={`tool-card group p-4 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl hover:shadow-md transition-all cursor-pointer flex flex-col justify-between border-t-4 ${getTopBorderClass()}`}
     >
       <div>
         {/* Top Header Row with Icon & Badge */}
