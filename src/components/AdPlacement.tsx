@@ -1,10 +1,26 @@
-import React, { useCallback, useEffect, useState } from 'react';
-import { CustomAdItem, AdSlotType } from '../types';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { CustomAdItem, AdSlotType, ActionLogEntry } from '../types';
 import { AdSenseBanner, isValidAdSensePublisher, isValidAdSenseSlot } from './AdSenseBanner';
 import { EzoicBanner } from './EzoicBanner';
 import { CustomAdBanner } from './CustomAdBanner';
 import { AdSpace, AdDimensionPreset } from './AdSpace';
 import { pickCustomAd } from '../utils/customAdTracker';
+
+export const AD_SMART_REFRESH_EVENT = 'pdfeditfy_ad_smart_refresh';
+const DEFAULT_REFRESH_COOLDOWN_MS = 30_000;
+
+/**
+ * Triggers a policy-safe ad slot smart-refresh across active AdPlacement instances
+ * without reloading the page.
+ */
+export function triggerAdSmartRefresh(toolId?: string): void {
+  if (typeof window === 'undefined') return;
+  window.dispatchEvent(
+    new CustomEvent(AD_SMART_REFRESH_EVENT, {
+      detail: { toolId, timestamp: Date.now() },
+    })
+  );
+}
 
 export interface AdPlacementProps {
   slotType: AdSlotType;
@@ -37,6 +53,8 @@ export interface AdPlacementProps {
   waitForPageLoad?: boolean;
   loadDelay?: number;
   reserveSpace?: boolean;
+  smartRefresh?: boolean;
+  refreshCooldownMs?: number;
   onRenderStateChange?: (hasRenderableAd: boolean) => void;
 }
 
@@ -120,6 +138,8 @@ export const AdPlacement: React.FC<AdPlacementProps> = ({
   waitForPageLoad = false,
   loadDelay = 0,
   reserveSpace = false,
+  smartRefresh = true,
+  refreshCooldownMs = DEFAULT_REFRESH_COOLDOWN_MS,
   onRenderStateChange,
 }) => {
   const resolvedEzoicPlaceholderId = resolveEzoicPlaceholder(
@@ -130,11 +150,82 @@ export const AdPlacement: React.FC<AdPlacementProps> = ({
 
   const [primaryUnfilled, setPrimaryUnfilled] = useState(false);
   const [customFailed, setCustomFailed] = useState(false);
+  const [refreshCycle, setRefreshCycle] = useState(0);
+
+  const wrapperRef = useRef<HTMLDivElement>(null);
+  const lastRefreshAtRef = useRef<number>(Date.now());
+  const isInViewportRef = useRef<boolean>(true);
+  const pendingRefreshRef = useRef<boolean>(false);
+  const refreshTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   useEffect(() => {
     setPrimaryUnfilled(false);
     setCustomFailed(false);
+    setRefreshCycle(0);
+    lastRefreshAtRef.current = Date.now();
+    pendingRefreshRef.current = false;
   }, [toolId, slotType, adServingMode, adsenseSlot, adsensePublisherId, resolvedEzoicPlaceholderId]);
+
+  const executeRefresh = useCallback(() => {
+    const now = Date.now();
+    if (now - lastRefreshAtRef.current < refreshCooldownMs) {
+      return;
+    }
+    if (typeof document !== 'undefined' && document.visibilityState !== 'visible') {
+      pendingRefreshRef.current = true;
+      return;
+    }
+    if (!isInViewportRef.current) {
+      pendingRefreshRef.current = true;
+      return;
+    }
+
+    pendingRefreshRef.current = false;
+    lastRefreshAtRef.current = now;
+    setPrimaryUnfilled(false);
+    setCustomFailed(false);
+    setRefreshCycle((prev) => prev + 1);
+  }, [refreshCooldownMs]);
+
+  // Listen for completed tool operations and explicit smart-refresh signals
+  useEffect(() => {
+    if (!smartRefresh || !adsEnabled || typeof window === 'undefined') return;
+
+    const scheduleRefresh = () => {
+      if (refreshTimerRef.current) {
+        clearTimeout(refreshTimerRef.current);
+      }
+      // Slight delay ensures download/result UI renders smoothly before ad slot remounts
+      refreshTimerRef.current = setTimeout(() => {
+        executeRefresh();
+      }, 400);
+    };
+
+    const handleActionLogged = (event: Event) => {
+      const entry = (event as CustomEvent<ActionLogEntry | null>).detail;
+      if (!entry || entry.status !== 'success') return;
+      if (String(entry.id || '').startsWith('sample_')) return;
+      if (toolId && entry.toolId && entry.toolId !== toolId) return;
+      scheduleRefresh();
+    };
+
+    const handleExplicitSmartRefresh = (event: Event) => {
+      const detail = (event as CustomEvent<{ toolId?: string } | undefined>).detail;
+      if (toolId && detail?.toolId && detail.toolId !== toolId) return;
+      scheduleRefresh();
+    };
+
+    window.addEventListener('pdfeditfy_action_logged', handleActionLogged);
+    window.addEventListener(AD_SMART_REFRESH_EVENT, handleExplicitSmartRefresh);
+
+    return () => {
+      if (refreshTimerRef.current) {
+        clearTimeout(refreshTimerRef.current);
+      }
+      window.removeEventListener('pdfeditfy_action_logged', handleActionLogged);
+      window.removeEventListener(AD_SMART_REFRESH_EVENT, handleExplicitSmartRefresh);
+    };
+  }, [smartRefresh, adsEnabled, toolId, executeRefresh]);
 
   const handlePrimaryUnfilled = useCallback(() => {
     setPrimaryUnfilled(true);
@@ -144,11 +235,14 @@ export const AdPlacement: React.FC<AdPlacementProps> = ({
     setCustomFailed(true);
   }, []);
 
-  const matchedCustomAd = customFailed ? null : pickCustomAd(customAds, slotType, toolId);
+  const matchedCustomAd = useMemo(
+    () => (customFailed ? null : pickCustomAd(customAds, slotType, toolId)),
+    [customFailed, customAds, slotType, toolId, refreshCycle]
+  );
   const hasManualAdSenseSlot =
     isValidAdSenseSlot(adsenseSlot) && isValidAdSensePublisher(adsensePublisherId);
 
-  const instanceKey = `${toolId || 'global'}-${slotType}-${adServingMode}-${adsenseSlot || ''}-${resolvedEzoicPlaceholderId || ''}-${matchedCustomAd?.id || ''}`;
+  const instanceKey = `${toolId || 'global'}-${slotType}-${adServingMode}-${adsenseSlot || ''}-${resolvedEzoicPlaceholderId || ''}-${matchedCustomAd?.id || ''}-r${refreshCycle}`;
 
   let bannerNode: React.ReactNode = null;
 
@@ -289,27 +383,74 @@ export const AdPlacement: React.FC<AdPlacementProps> = ({
     onRenderStateChange?.(hasBanner);
   }, [hasBanner, onRenderStateChange]);
 
+  // Track slot viewport presence and browser tab visibility so deferred smart-refreshes
+  // execute only when the ad placement is genuinely visible to the user.
+  useEffect(() => {
+    if (!smartRefresh || !adsEnabled) return;
+
+    if (!hasBanner) {
+      isInViewportRef.current = true;
+    }
+
+    let observer: IntersectionObserver | null = null;
+    const node = wrapperRef.current;
+
+    if (hasBanner && node && typeof IntersectionObserver !== 'undefined') {
+      observer = new IntersectionObserver(
+        (entries) => {
+          const entry = entries[0];
+          const visible = Boolean(entry && (entry.isIntersecting || entry.intersectionRatio > 0));
+          isInViewportRef.current = visible;
+          if (visible && pendingRefreshRef.current) {
+            executeRefresh();
+          }
+        },
+        { threshold: 0.1 }
+      );
+      observer.observe(node);
+    }
+
+    const handleVisibilityChange = () => {
+      if (document.visibilityState === 'visible' && pendingRefreshRef.current) {
+        executeRefresh();
+      }
+    };
+
+    document.addEventListener('visibilitychange', handleVisibilityChange);
+    return () => {
+      observer?.disconnect();
+      document.removeEventListener('visibilitychange', handleVisibilityChange);
+    };
+  }, [smartRefresh, adsEnabled, hasBanner, executeRefresh]);
+
   // Do not mount empty placeholder boxes when Google Auto Ads handles placements from <head>
   if (!bannerNode) {
     return null;
   }
 
   return (
-    <AdSpace
-      slotType={slotType}
-      preset={preset}
-      width={width}
-      height={height}
-      minHeight={minHeight}
-      maxWidth={maxWidth}
-      aspectRatio={aspectRatio}
-      lazy={lazy}
-      waitForPageLoad={waitForPageLoad}
-      loadDelay={loadDelay}
-      reserveSpace={reserveSpace}
-      className={className}
+    <div
+      ref={wrapperRef}
+      data-smart-refresh={smartRefresh ? 'enabled' : 'disabled'}
+      data-refresh-cycle={refreshCycle}
+      className="w-full"
     >
-      {bannerNode}
-    </AdSpace>
+      <AdSpace
+        slotType={slotType}
+        preset={preset}
+        width={width}
+        height={height}
+        minHeight={minHeight}
+        maxWidth={maxWidth}
+        aspectRatio={aspectRatio}
+        lazy={lazy}
+        waitForPageLoad={waitForPageLoad}
+        loadDelay={loadDelay}
+        reserveSpace={reserveSpace}
+        className={className}
+      >
+        {bannerNode}
+      </AdSpace>
+    </div>
   );
 };
