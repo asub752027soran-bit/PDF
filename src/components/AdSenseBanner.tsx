@@ -10,12 +10,31 @@ export function isValidAdSenseSlot(slot?: string): boolean {
   return Boolean(slot && /^\d{6,}$/.test(slot.trim()));
 }
 
+export function isValidAdSensePublisher(client?: string): boolean {
+  return Boolean(client && /^ca-pub-\d{10,}$/.test(client.trim()));
+}
+
+function ensureAdSenseScriptLoaded(client: string): void {
+  if (typeof document === 'undefined' || !isValidAdSensePublisher(client)) return;
+  const existing = document.querySelector(`script[src*="pagead2.googlesyndication.com/pagead/js/adsbygoogle.js"]`) as HTMLScriptElement | null;
+  if (existing && existing.src.includes(client)) return;
+  if (!existing) {
+    const script = document.createElement('script');
+    script.async = true;
+    script.crossOrigin = 'anonymous';
+    script.src = `https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${encodeURIComponent(client)}`;
+    document.head.appendChild(script);
+  }
+}
+
 interface AdSenseBannerProps {
   slotType?: 'leaderboard' | 'rectangle' | 'banner' | 'in-article' | 'sidebar' | 'homepage_top' | 'homepage_bottom';
   client?: string;
   slot?: string;
   className?: string;
   showLabel?: boolean;
+  onUnfilled?: () => void;
+  onFilled?: () => void;
 }
 
 export const AdSenseBanner: React.FC<AdSenseBannerProps> = ({
@@ -24,50 +43,86 @@ export const AdSenseBanner: React.FC<AdSenseBannerProps> = ({
   slot,
   className = '',
   showLabel = true,
+  onUnfilled,
+  onFilled,
 }) => {
   const adRef = useRef<HTMLModElement>(null);
   const adInitialized = useRef(false);
+  const unfilledNotified = useRef(false);
   const [adStatus, setAdStatus] = useState<'loading' | 'filled' | 'unfilled'>('loading');
 
-  const hasValidSlot = isValidAdSenseSlot(slot);
+  const trimmedClient = (client || '').trim();
+  const trimmedSlot = (slot || '').trim();
+  const hasValidSlot = isValidAdSenseSlot(trimmedSlot) && isValidAdSensePublisher(trimmedClient);
 
   useEffect(() => {
-    if (!hasValidSlot || adInitialized.current) return;
+    adInitialized.current = false;
+    unfilledNotified.current = false;
+    setAdStatus('loading');
+  }, [trimmedClient, trimmedSlot, slotType]);
 
-    try {
-      if (typeof window !== 'undefined') {
+  useEffect(() => {
+    if (!hasValidSlot) return;
+
+    ensureAdSenseScriptLoaded(trimmedClient);
+
+    const el = adRef.current;
+    if (!el) return;
+
+    const pushAdIfReady = () => {
+      if (adInitialized.current || !adRef.current) return false;
+      // Guard against TagError: No slot size for availableWidth=0
+      if (adRef.current.offsetWidth <= 0) return false;
+      try {
         window.adsbygoogle = window.adsbygoogle || [];
         window.adsbygoogle.push({});
         adInitialized.current = true;
+        return true;
+      } catch (e) {
+        console.debug('AdSense init notice:', e);
+        return false;
       }
-    } catch (e) {
-      console.debug('AdSense init notice:', e);
+    };
+
+    let resizeObserver: ResizeObserver | null = null;
+    if (!pushAdIfReady() && typeof ResizeObserver !== 'undefined') {
+      resizeObserver = new ResizeObserver(() => {
+        if (pushAdIfReady()) {
+          resizeObserver?.disconnect();
+        }
+      });
+      resizeObserver.observe(el);
     }
 
     const inspectAdUnit = () => {
-      const el = adRef.current;
-      if (!el) return;
+      const targetEl = adRef.current;
+      if (!targetEl) return;
 
-      const status = el.getAttribute('data-ad-status');
-      const hasIframe = el.querySelector('iframe') !== null;
+      const status = targetEl.getAttribute('data-ad-status');
+      const hasIframe = targetEl.querySelector('iframe') !== null;
 
       if (status === 'unfilled') {
         setAdStatus('unfilled');
+        if (!unfilledNotified.current) {
+          unfilledNotified.current = true;
+          onUnfilled?.();
+        }
       } else if (status === 'filled' || hasIframe) {
         setAdStatus('filled');
+        onFilled?.();
       }
 
-      el.querySelectorAll('a[href]').forEach((anchor) => {
+      targetEl.querySelectorAll('a[href]').forEach((anchor) => {
         anchor.setAttribute('target', '_blank');
         anchor.setAttribute('rel', 'sponsored noopener noreferrer');
       });
     };
 
     const timer = setInterval(inspectAdUnit, 1000);
-    let observer: MutationObserver | null = null;
-    if (adRef.current && typeof MutationObserver !== 'undefined') {
-      observer = new MutationObserver(inspectAdUnit);
-      observer.observe(adRef.current, {
+    let mutationObserver: MutationObserver | null = null;
+    if (typeof MutationObserver !== 'undefined') {
+      mutationObserver = new MutationObserver(inspectAdUnit);
+      mutationObserver.observe(el, {
         attributes: true,
         attributeFilter: ['data-ad-status'],
         childList: true,
@@ -77,12 +132,12 @@ export const AdSenseBanner: React.FC<AdSenseBannerProps> = ({
 
     return () => {
       clearInterval(timer);
-      observer?.disconnect();
+      resizeObserver?.disconnect();
+      mutationObserver?.disconnect();
     };
-  }, [hasValidSlot]);
+  }, [hasValidSlot, trimmedClient, trimmedSlot, slotType, onUnfilled, onFilled]);
 
-  // Without an explicit numeric AdSense unit slot ID, Google Auto Ads manages placements via <head>
-  // Avoiding slotless <ins class="adsbygoogle"> prevents AdSense TagErrors and empty placeholder boxes.
+  // Without a valid numeric AdSense unit slot ID & publisher ID, Google Auto Ads manages placements via <head>.
   if (!hasValidSlot || adStatus === 'unfilled') {
     return null;
   }
@@ -118,8 +173,8 @@ export const AdSenseBanner: React.FC<AdSenseBannerProps> = ({
           ref={adRef}
           className="adsbygoogle block w-full text-center"
           style={{ display: 'block' }}
-          data-ad-client={client}
-          data-ad-slot={slot!.trim()}
+          data-ad-client={trimmedClient}
+          data-ad-slot={trimmedSlot}
           data-ad-format={adFormat}
           data-full-width-responsive="true"
         />

@@ -1,4 +1,4 @@
-import React, { useEffect, useRef } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import {
   ExternalLink,
   Sparkles,
@@ -15,6 +15,7 @@ interface CustomAdBannerProps {
   slotType?: AdSlotType;
   className?: string;
   showLabel?: boolean;
+  onUnfilled?: () => void;
 }
 
 // Script & HTML Container that evaluates any injected <script> tags safely
@@ -29,35 +30,29 @@ const CustomHtmlScriptContainer: React.FC<{
   useEffect(() => {
     if (!containerRef.current) return;
     const container = containerRef.current;
-    
-    // Combine html content and script code
-    const fullHtml = [htmlContent || '', scriptCode ? `<script>${scriptCode}</script>` : ''].filter(Boolean).join('\n');
-    
-    // Clear and insert content
+
+    const fullHtml = [htmlContent || '', scriptCode ? `<script>${scriptCode}</script>` : '']
+      .filter(Boolean)
+      .join('\n');
+
     container.innerHTML = fullHtml;
 
-    // Search and re-create all <script> elements so browsers execute them
+    // Re-create <script> elements so browsers execute them
     const scriptElements = Array.from(container.querySelectorAll('script'));
     scriptElements.forEach((oldScript) => {
       const newScript = document.createElement('script');
-      
-      // Copy attributes (src, type, async, defer, data-* etc.)
       Array.from(oldScript.attributes).forEach((attr) => {
         newScript.setAttribute(attr.name, attr.value);
       });
-
-      // Copy inline script text content
       if (oldScript.textContent) {
         newScript.textContent = oldScript.textContent;
       }
-
-      // Replace old non-executing script with executable script element
       if (oldScript.parentNode) {
         oldScript.parentNode.replaceChild(newScript, oldScript);
       }
     });
 
-    // Force all injected or dynamically added links to open in a new tab/page
+    // Ensure all injected links open in a new tab/page
     const enforceLinksOpenInNewTab = () => {
       container.querySelectorAll('a[href]').forEach((anchor) => {
         const href = anchor.getAttribute('href') || '';
@@ -111,21 +106,27 @@ export const CustomAdBanner: React.FC<CustomAdBannerProps> = ({
   slotType = 'leaderboard',
   className = '',
   showLabel = true,
+  onUnfilled,
 }) => {
-  const impressionRecorded = useRef(false);
+  const lastRecordedIdRef = useRef<string | null>(null);
+  const [imgFailed, setImgFailed] = useState(false);
 
   useEffect(() => {
-    if (!impressionRecorded.current && ad?.id) {
+    setImgFailed(false);
+  }, [ad?.id, ad?.imageUrl]);
+
+  useEffect(() => {
+    if (ad?.enabled && ad?.id && lastRecordedIdRef.current !== ad.id) {
       recordAdImpression(ad.id);
-      impressionRecorded.current = true;
+      lastRecordedIdRef.current = ad.id;
     }
-  }, [ad?.id]);
+  }, [ad?.id, ad?.enabled]);
 
   if (!ad || !ad.enabled) return null;
 
   const resolvedTargetUrl = (() => {
     const raw = (ad.targetUrl || '').trim();
-    if (!raw || raw === '#') return '#';
+    if (!raw || raw === '#' || /^javascript:/i.test(raw)) return '#';
     if (/^(https?:\/\/|\/)/i.test(raw)) return raw;
     return `https://${raw}`;
   })();
@@ -177,20 +178,25 @@ export const CustomAdBanner: React.FC<CustomAdBannerProps> = ({
   };
 
   // 1. CUSTOM RAW HTML / SCRIPT AD TAG
-  if ((ad.adType === 'custom_html' || ad.adType === 'script') && (ad.htmlContent || ad.scriptCode)) {
+  if (ad.adType === 'custom_html' || ad.adType === 'script') {
+    const trimmedHtml = ad.htmlContent?.trim();
+    const trimmedScript = ad.scriptCode?.trim();
+    if (!trimmedHtml && !trimmedScript) {
+      return null;
+    }
     return (
       <div className={`my-3 mx-auto text-center w-full overflow-hidden ${className}`}>
         {showLabel && (
           <div className="text-[10px] uppercase font-bold tracking-wider text-slate-400 dark:text-slate-500 mb-1 flex items-center justify-center gap-1">
             <Code className="w-2.5 h-2.5 text-blue-500" />
-            <span>Sponsor • {ad.sponsorName || 'Custom Partner Script'}</span>
+            <span>Sponsor • {ad.sponsorName || 'Partner Script'}</span>
             <Info className="w-2.5 h-2.5" />
           </div>
         )}
         <div className="rounded-2xl overflow-hidden border border-slate-200/80 dark:border-slate-800 bg-white/60 dark:bg-slate-900/60 p-2 shadow-xs">
           <CustomHtmlScriptContainer
-            htmlContent={ad.htmlContent}
-            scriptCode={ad.scriptCode}
+            htmlContent={trimmedHtml}
+            scriptCode={trimmedScript}
             onClick={handleClick}
           />
         </div>
@@ -199,7 +205,10 @@ export const CustomAdBanner: React.FC<CustomAdBannerProps> = ({
   }
 
   // 2. PURE IMAGE BANNER AD + AFFILIATE LINK
-  if (ad.adType === 'image' && ad.imageUrl) {
+  if (ad.adType === 'image') {
+    if (!ad.imageUrl?.trim() || imgFailed) {
+      return null;
+    }
     return (
       <div className={`my-3 mx-auto text-center w-full overflow-hidden ${className}`}>
         {showLabel && (
@@ -210,14 +219,18 @@ export const CustomAdBanner: React.FC<CustomAdBannerProps> = ({
         )}
         <a
           href={resolvedTargetUrl}
-          target="_blank"
-          rel="sponsored noopener noreferrer"
+          target={resolvedTargetUrl === '#' ? undefined : '_blank'}
+          rel={resolvedTargetUrl === '#' ? undefined : 'sponsored noopener noreferrer'}
           onClick={handleClick}
           className="block rounded-2xl overflow-hidden border border-slate-200 dark:border-slate-800 shadow-sm hover:opacity-95 transition-opacity group"
         >
           <img
-            src={ad.imageUrl}
+            src={ad.imageUrl.trim()}
             alt={ad.title || 'Advertisement'}
+            onError={() => {
+              setImgFailed(true);
+              onUnfilled?.();
+            }}
             className="w-full h-auto object-cover max-h-[160px] rounded-2xl mx-auto"
           />
         </a>

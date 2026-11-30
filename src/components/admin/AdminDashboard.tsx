@@ -1304,24 +1304,24 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
 
                   <div className="p-4 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/80 dark:border-slate-700/80 space-y-2">
                     <p className="font-bold text-slate-800 dark:text-slate-200">
-                      Global Ad Placements Active:
+                      Active Ad Placement Architecture:
                     </p>
                     <ul className="space-y-1 text-[11px] text-slate-600 dark:text-slate-400">
                       <li className="flex items-center gap-1.5">
                         <Check className="w-3.5 h-3.5 text-emerald-500" />
-                        Homepage Top Leaderboard Banner
+                        Google Auto Ads (&lt;head&gt; script) active automatically across pages
                       </li>
                       <li className="flex items-center gap-1.5">
                         <Check className="w-3.5 h-3.5 text-emerald-500" />
-                        Tool Grid In-feed Banners (Every 8th card)
+                        Homepage Bottom Responsive Placement ({config.adsenseCustomSlots?.leaderboard ? 'Manual Slot' : 'Auto Ads'})
                       </li>
                       <li className="flex items-center gap-1.5">
                         <Check className="w-3.5 h-3.5 text-emerald-500" />
-                        Footer Responsive Native Ad Slot
+                        Tool Page Leaderboard, Inline Banner &amp; Sidebar (empty boxes auto-hidden)
                       </li>
                       <li className="flex items-center gap-1.5">
                         <Check className="w-3.5 h-3.5 text-emerald-500" />
-                        AdSpace Lazy-Loading &amp; Layout Stability (Zero CLS)
+                        Authorized Sellers <code className="font-mono">/ads.txt</code> served at domain root
                       </li>
                     </ul>
                   </div>
@@ -1329,13 +1329,31 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
 
                 <div className="space-y-3">
                   <label className="block font-bold text-slate-700 dark:text-slate-300">
-                    AdSense Script Auto-Inject Preview
+                    AdSense Script &amp; ads.txt Verification
                   </label>
                   <div className="p-3 rounded-xl bg-slate-950 text-slate-300 font-mono text-[11px] leading-relaxed overflow-x-auto border border-slate-800">
                     {`<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${config.adsensePublisherId || 'ca-pub-XXXXXXXXXXXXXXXX'}" crossorigin="anonymous"></script>`}
                   </div>
+                  <div className="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/80 dark:border-slate-700/80 space-y-1.5">
+                    <div className="flex items-center justify-between">
+                      <span className="font-bold text-[11px] text-slate-700 dark:text-slate-300">
+                        Live /ads.txt Record
+                      </span>
+                      <a
+                        href="/ads.txt"
+                        target="_blank"
+                        rel="noreferrer"
+                        className="text-[11px] font-bold text-blue-600 dark:text-blue-400 hover:underline flex items-center gap-1"
+                      >
+                        <ExternalLink className="w-3 h-3" /> Open /ads.txt
+                      </a>
+                    </div>
+                    <div className="font-mono text-[11px] text-emerald-700 dark:text-emerald-400 break-all">
+                      {`google.com, ${(config.adsensePublisherId || 'ca-pub-9806760868514523').replace(/^ca-/, '')}, DIRECT, f08c47fec0942fa0`}
+                    </div>
+                  </div>
                   <p className="text-[11px] text-slate-400">
-                    This script is dynamically rendered on client pages when Master Ads is enabled.
+                    Leave manual slot IDs blank to let Google Auto Ads place ads automatically without empty placeholder frames.
                   </p>
                 </div>
               </div>
@@ -1662,22 +1680,28 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
 
                 {/* Live Interactive Schematic / Wireframe of ToolPageLayout */}
                 <div className="p-4 rounded-2xl bg-slate-950 text-white border border-slate-800 space-y-3">
-                  <div className="flex items-center justify-between text-xs">
+                  <div className="flex items-center justify-between text-xs flex-wrap gap-2">
                     <span className="font-extrabold uppercase tracking-wider text-slate-400 flex items-center gap-1.5">
                       <Eye className="w-3.5 h-3.5 text-blue-400" />
                       Live ToolPageLayout Placement Schematic
                     </span>
-                    <span className="text-[11px] font-mono text-emerald-400">
-                      {config.adsEnabled ? 'Ads Active in Live Preview' : 'Ads Disabled Globally'}
+                    <span className={`text-[11px] font-mono ${config.adsEnabled ? 'text-emerald-400' : 'text-rose-400'}`}>
+                      {config.adsEnabled
+                        ? `Mode: ${(config.adServingMode || 'adsense_only').replace('_', ' ').toUpperCase()}`
+                        : 'Ads Disabled Globally'}
                     </span>
                   </div>
 
                   {/* Wireframe Diagram */}
                   <div className="p-3 bg-slate-900 rounded-xl border border-slate-800 space-y-2 text-[10px]">
                     {/* Top Leaderboard slot schematic */}
-                    {(config.toolAdSlots?.leaderboard ?? true) && (config.toolAdSlotType === 'leaderboard' || !config.toolAdSlotType) && (
-                      <div className="w-full py-1.5 bg-blue-950/80 border border-dashed border-blue-500/80 rounded-lg text-center font-bold text-blue-300 animate-pulse">
-                        [ AdSense Leaderboard Slot • 728×90 Top ]
+                    {config.adsEnabled && (config.toolAdSlots?.leaderboard ?? true) && config.toolAdSlotType === 'leaderboard' && (
+                      <div className="w-full py-1.5 bg-blue-950/80 border border-dashed border-blue-500/80 rounded-lg text-center font-bold text-blue-300">
+                        {config.adsenseCustomSlots?.leaderboard?.trim()
+                          ? `[ Top Leaderboard • Slot ${config.adsenseCustomSlots.leaderboard.trim()} ]`
+                          : config.ezoicEnabled
+                          ? `[ Ezoic Leaderboard • #${config.ezoicPlaceholders?.leaderboard || '101'} ]`
+                          : '[ Top Leaderboard • Auto Ads / Custom Fallback ]'}
                       </div>
                     )}
 
@@ -1690,14 +1714,18 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                         </div>
 
                         {/* Inline Banner slot schematic */}
-                        {(config.toolAdSlots?.banner ?? true) && (config.toolAdSlotType === 'banner' || config.toolAdSlotType === 'leaderboard') && (
+                        {config.adsEnabled && (config.toolAdSlots?.banner ?? true) && ((config.toolAdSlotType || 'banner') === 'banner' || config.toolAdSlotType === 'leaderboard') && (
                           <div className="w-full py-1 bg-indigo-950/80 border border-dashed border-indigo-500/80 rounded text-center font-bold text-indigo-300 text-[9px]">
-                            [ AdSense Banner Slot • Inline ]
+                            {config.adsenseCustomSlots?.banner?.trim()
+                              ? `[ Inline Banner • Slot ${config.adsenseCustomSlots.banner.trim()} ]`
+                              : config.ezoicEnabled
+                              ? `[ Ezoic Banner • #${config.ezoicPlaceholders?.banner || '102'} ]`
+                              : '[ Inline Banner • Auto Ads / Custom Slot ]'}
                           </div>
                         )}
 
                         <div className="w-full h-12 bg-slate-900/90 rounded border border-slate-700/80 flex items-center justify-center font-semibold text-slate-400 text-[9px]">
-                          ⚡ Active Interactive Tool Workspace
+                          Active Interactive Tool Workspace
                         </div>
 
                         <div className="w-full h-4 bg-slate-700/50 rounded text-[8px] text-slate-400 flex items-center px-1">
@@ -1706,19 +1734,27 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                       </div>
 
                       {/* Right Sidebar slot schematic */}
-                      {((config.toolAdSlots?.sidebar ?? true) || config.toolAdSlotType === 'sidebar') && (
-                        <div className="w-28 bg-emerald-950/60 border border-dashed border-emerald-500 rounded-lg p-2 flex flex-col items-center justify-center text-center text-emerald-300 font-bold text-[8px] gap-1">
+                      {(config.toolAdSlotType === 'sidebar' || (config.adsEnabled && (config.toolAdSlots?.sidebar ?? true) && (Boolean(config.adsenseCustomSlots?.sidebar?.trim()) || config.ezoicEnabled || (config.customAds?.length ?? 0) > 0))) && (
+                        <div className="w-32 bg-emerald-950/60 border border-dashed border-emerald-500 rounded-lg p-2 flex flex-col items-center justify-center text-center text-emerald-300 font-bold text-[8px] gap-1">
                           <PanelRight className="w-3.5 h-3.5 text-emerald-400" />
-                          <span>[ AdSense Sidebar Slot ]</span>
-                          <span className="text-[7px] text-slate-400 font-normal">Sticky 300×250 / 300×600</span>
+                          <span>
+                            {config.adsenseCustomSlots?.sidebar?.trim()
+                              ? `[ Sidebar • ${config.adsenseCustomSlots.sidebar.trim()} ]`
+                              : config.ezoicEnabled
+                              ? `[ Ezoic Sidebar • #${config.ezoicPlaceholders?.sidebar || '103'} ]`
+                              : '[ Tool Sidebar ]'}
+                          </span>
+                          <span className="text-[7px] text-slate-400 font-normal">
+                            {config.adsenseCustomSlots?.sidebar?.trim() || config.ezoicEnabled ? 'Sticky 300×250 / 300×600' : 'Hides empty box when Auto Ads only'}
+                          </span>
                         </div>
                       )}
                     </div>
 
                     {/* Bottom Leaderboard slot schematic */}
-                    {(config.toolAdSlots?.leaderboard ?? true) && config.toolAdSlotType === 'leaderboard' && (
+                    {config.adsEnabled && (config.toolAdSlots?.leaderboard ?? true) && config.toolAdSlotType === 'leaderboard' && (
                       <div className="w-full py-1.5 bg-blue-950/80 border border-dashed border-blue-500/80 rounded-lg text-center font-bold text-blue-300">
-                        [ AdSense Leaderboard Slot • 728×90 Bottom ]
+                        [ Bottom Leaderboard Slot • 728×90 ]
                       </div>
                     )}
                   </div>

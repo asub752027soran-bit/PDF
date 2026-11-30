@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import {
   ChevronRight,
   ShieldCheck,
@@ -11,13 +11,17 @@ import {
   Sparkles,
   Layers,
   FileText,
-  ShieldAlert,
-  PanelRight
+  Eye,
+  X
 } from 'lucide-react';
 import { TOOL_SEO_DETAILS } from '../../data/toolSeoData';
 import { TOOLS } from '../../data/toolsData';
 import { ToolItem, CustomAdItem } from '../../types';
-import { AdPlacement } from '../AdPlacement';
+import { AdPlacement, canRenderAdPlacement } from '../AdPlacement';
+import {
+  FileVerificationPreviewer,
+  isPreviewablePdfOrImage,
+} from '../common/FileVerificationPreviewer';
 
 interface ToolPageLayoutProps {
   toolId: string;
@@ -50,6 +54,7 @@ interface ToolPageLayoutProps {
     homepageBottom?: string;
     rectangle?: string;
   };
+  incomingFiles?: { files: File[]; timestamp: number } | null;
 }
 
 export const ToolPageLayout: React.FC<ToolPageLayoutProps> = ({
@@ -69,10 +74,74 @@ export const ToolPageLayout: React.FC<ToolPageLayoutProps> = ({
   ezoicSiteId,
   ezoicCmpEnabled = true,
   ezoicPlaceholders,
+  incomingFiles,
 }) => {
   const tool = TOOLS.find((t) => t.id === toolId);
   const seoDetail = TOOL_SEO_DETAILS[toolId];
   const [openFaqIndex, setOpenFaqIndex] = useState<number | null>(0);
+  const [previewFiles, setPreviewFiles] = useState<File[]>([]);
+  const [isPreviewOpen, setIsPreviewOpen] = useState<boolean>(false);
+  const [sidebarHasLiveAd, setSidebarHasLiveAd] = useState<boolean>(true);
+
+  const workspaceRef = useRef<HTMLElement>(null);
+  const lastTriggerRef = useRef<{ sig: string; at: number }>({ sig: '', at: 0 });
+
+  const triggerPreviewForFiles = (candidateFiles: File[]) => {
+    const valid = candidateFiles.filter(isPreviewablePdfOrImage);
+    if (valid.length === 0) return;
+
+    const sig = valid.map((f) => `${f.name}_${f.size}_${f.lastModified}`).join('|');
+    const now = Date.now();
+    if (lastTriggerRef.current.sig === sig && now - lastTriggerRef.current.at < 500) {
+      return;
+    }
+    lastTriggerRef.current = { sig, at: now };
+
+    setPreviewFiles(valid);
+    setIsPreviewOpen(true);
+  };
+
+  // Reset preview bar & sidebar ad visibility when switching tools or ad mode
+  useEffect(() => {
+    setPreviewFiles([]);
+    setIsPreviewOpen(false);
+    setSidebarHasLiveAd(true);
+  }, [toolId, adServingMode, adsEnabled, adsenseCustomSlots?.sidebar]);
+
+  // Trigger preview when files arrive via GlobalDropZone
+  useEffect(() => {
+    if (incomingFiles && incomingFiles.files.length > 0) {
+      triggerPreviewForFiles(incomingFiles.files);
+    }
+  }, [incomingFiles]);
+
+  // Capture file selection & drag-and-drop events across ANY tool workspace
+  useEffect(() => {
+    const el = workspaceRef.current;
+    if (!el) return;
+
+    const handleChangeCapture = (event: Event) => {
+      const target = event.target as HTMLInputElement | null;
+      if (!target || target.tagName !== 'INPUT' || target.type !== 'file') return;
+      if (target.files && target.files.length > 0) {
+        triggerPreviewForFiles(Array.from(target.files));
+      }
+    };
+
+    const handleDropCapture = (event: DragEvent) => {
+      if (event.dataTransfer?.files && event.dataTransfer.files.length > 0) {
+        triggerPreviewForFiles(Array.from(event.dataTransfer.files));
+      }
+    };
+
+    el.addEventListener('change', handleChangeCapture, true);
+    el.addEventListener('drop', handleDropCapture, true);
+
+    return () => {
+      el.removeEventListener('change', handleChangeCapture, true);
+      el.removeEventListener('drop', handleDropCapture, true);
+    };
+  }, [toolId]);
 
   if (!tool) {
     return <>{children}</>;
@@ -82,10 +151,55 @@ export const ToolPageLayout: React.FC<ToolPageLayoutProps> = ({
   const isBannerMode = adSlotPlacement === 'banner';
   const isSidebarMode = adSlotPlacement === 'sidebar';
 
-  const showTopLeaderboard = adsEnabled && (adSlotsConfig?.leaderboard ?? true) && isLeaderboardMode;
-  const showInlineBanner = adsEnabled && (adSlotsConfig?.banner ?? true) && (isBannerMode || isLeaderboardMode);
-  const showSidebar = adsEnabled && ((adSlotsConfig?.sidebar ?? true) && (isSidebarMode || adSlotsConfig?.sidebar));
-  const showBottomLeaderboard = adsEnabled && (adSlotsConfig?.leaderboard ?? true) && isLeaderboardMode;
+  const canRenderTopLeaderboard =
+    adsEnabled &&
+    (adSlotsConfig?.leaderboard ?? true) &&
+    isLeaderboardMode &&
+    canRenderAdPlacement({
+      slotType: 'leaderboard',
+      toolId,
+      adsEnabled,
+      adServingMode,
+      customAds,
+      adsensePublisherId,
+      adsenseSlot: adsenseCustomSlots?.leaderboard,
+      ezoicEnabled,
+    });
+
+  const canRenderInlineBanner =
+    adsEnabled &&
+    (adSlotsConfig?.banner ?? true) &&
+    (isBannerMode || isLeaderboardMode) &&
+    canRenderAdPlacement({
+      slotType: 'banner',
+      toolId,
+      adsEnabled,
+      adServingMode,
+      customAds,
+      adsensePublisherId,
+      adsenseSlot: adsenseCustomSlots?.banner,
+      ezoicEnabled,
+    });
+
+  const canRenderSidebarAd =
+    adsEnabled &&
+    (adSlotsConfig?.sidebar ?? true) &&
+    canRenderAdPlacement({
+      slotType: 'sidebar',
+      toolId,
+      adsEnabled,
+      adServingMode,
+      customAds,
+      adsensePublisherId,
+      adsenseSlot: adsenseCustomSlots?.sidebar,
+      ezoicEnabled,
+    });
+
+  const showTopLeaderboard = canRenderTopLeaderboard;
+  const showInlineBanner = canRenderInlineBanner;
+  const showSidebarAdCard = canRenderSidebarAd && sidebarHasLiveAd;
+  const showSidebar = isSidebarMode || showSidebarAdCard;
+  const showBottomLeaderboard = canRenderTopLeaderboard;
 
   const h1 = seoDetail?.h1 || tool.name;
   const shortIntro = seoDetail?.shortIntro || tool.description;
@@ -206,10 +320,48 @@ export const ToolPageLayout: React.FC<ToolPageLayoutProps> = ({
             </div>
           )}
 
+          {/* Quick Re-Verify Selected PDF/Image Bar */}
+          {previewFiles.length > 0 && (
+            <div className="flex items-center justify-between gap-3 px-4 py-2.5 rounded-xl bg-blue-50/80 dark:bg-blue-950/40 border border-blue-200 dark:border-blue-800/80 text-xs">
+              <div className="flex items-center gap-2 min-w-0">
+                <Eye className="w-4 h-4 text-blue-600 dark:text-blue-400 shrink-0" />
+                <span className="font-bold text-slate-800 dark:text-slate-100 truncate">
+                  {previewFiles.length === 1
+                    ? previewFiles[0].name
+                    : `${previewFiles.length} PDF/Image files selected`}
+                </span>
+              </div>
+              <div className="flex items-center gap-2 shrink-0">
+                <button
+                  type="button"
+                  onClick={() => setIsPreviewOpen(true)}
+                  className="px-3 py-1 rounded-lg bg-blue-600 hover:bg-blue-500 text-white font-bold text-[11px] transition-colors cursor-pointer"
+                >
+                  Verify Preview
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setPreviewFiles([])}
+                  aria-label="Dismiss selected file notice"
+                  className="p-1 rounded text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 cursor-pointer"
+                >
+                  <X className="w-3.5 h-3.5" />
+                </button>
+              </div>
+            </div>
+          )}
+
           {/* Active Interactive Tool Workspace (100% Preserved Functionality) */}
-          <section aria-label="Tool Interactive Workspace" className="w-full">
+          <section ref={workspaceRef} aria-label="Tool Interactive Workspace" className="w-full">
             {children}
           </section>
+
+          <FileVerificationPreviewer
+            isOpen={isPreviewOpen}
+            files={previewFiles}
+            onClose={() => setIsPreviewOpen(false)}
+            toolName={tool.name}
+          />
 
           {/* EDITORIAL OVERVIEW & HOW IT WORKS */}
           <section aria-label="How to use instructions" className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-6 sm:p-8 space-y-6 shadow-xs">
@@ -412,23 +564,26 @@ export const ToolPageLayout: React.FC<ToolPageLayoutProps> = ({
         {showSidebar && (
           <aside className="w-full lg:w-[320px] shrink-0 space-y-5 lg:sticky lg:top-6 self-start">
             
-            {/* Sticky Desktop Sidebar Ad Column (Custom script/HTML/card or AdSense) */}
-            <div className="bg-white dark:bg-slate-900 p-4 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-xs">
-              <AdPlacement
-                slotType="sidebar"
-                toolId={toolId}
-                adsEnabled={adsEnabled}
-                adServingMode={adServingMode}
-                customAds={customAds}
-                adsensePublisherId={adsensePublisherId}
-                adsenseSlot={adsenseCustomSlots?.sidebar}
-                ezoicEnabled={ezoicEnabled}
-                ezoicSiteId={ezoicSiteId}
-                ezoicCmpEnabled={ezoicCmpEnabled}
-                ezoicPlaceholders={ezoicPlaceholders}
-                className="my-0"
-              />
-            </div>
+            {/* Sticky Desktop Sidebar Ad Column (only mounted when an active ad unit is configured/filled) */}
+            {showSidebarAdCard && (
+              <div className="bg-white dark:bg-slate-900 p-4 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-xs">
+                <AdPlacement
+                  slotType="sidebar"
+                  toolId={toolId}
+                  adsEnabled={adsEnabled}
+                  adServingMode={adServingMode}
+                  customAds={customAds}
+                  adsensePublisherId={adsensePublisherId}
+                  adsenseSlot={adsenseCustomSlots?.sidebar}
+                  ezoicEnabled={ezoicEnabled}
+                  ezoicSiteId={ezoicSiteId}
+                  ezoicCmpEnabled={ezoicCmpEnabled}
+                  ezoicPlaceholders={ezoicPlaceholders}
+                  onRenderStateChange={setSidebarHasLiveAd}
+                  className="my-0"
+                />
+              </div>
+            )}
 
             {/* Quick Security & Privacy Assurance */}
             <div className="bg-slate-50 dark:bg-slate-800/60 p-4 rounded-2xl border border-slate-200/80 dark:border-slate-700/80 space-y-3">

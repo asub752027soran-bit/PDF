@@ -80,6 +80,8 @@ interface EzoicBannerProps {
   cmpEnabled?: boolean;
   className?: string;
   showLabel?: boolean;
+  onUnfilled?: () => void;
+  onFilled?: () => void;
 }
 
 const DEFAULT_PLACEHOLDER_BY_SLOT: Record<AdSlotType, string> = {
@@ -97,6 +99,8 @@ export const EzoicBanner: React.FC<EzoicBannerProps> = ({
   cmpEnabled = true,
   className = '',
   showLabel = true,
+  onUnfilled,
+  onFilled,
 }) => {
   const placeholderRef = useRef<HTMLDivElement>(null);
   const [hasFilledAd, setHasFilledAd] = useState(false);
@@ -105,9 +109,16 @@ export const EzoicBanner: React.FC<EzoicBannerProps> = ({
   const numericId = Number(rawId);
 
   useEffect(() => {
+    setHasFilledAd(false);
+    if (!Number.isFinite(numericId) || numericId <= 0) {
+      onUnfilled?.();
+      return;
+    }
+
     ensureEzoicScriptsLoaded(cmpEnabled);
 
     const placeholderEl = placeholderRef.current;
+    let filled = false;
 
     try {
       window.ezstandalone = window.ezstandalone || { cmd: [] };
@@ -126,8 +137,10 @@ export const EzoicBanner: React.FC<EzoicBannerProps> = ({
       const hasInjectedNode =
         placeholderEl.querySelector('iframe, ins, img, .ezoic-ad') !== null ||
         placeholderEl.children.length > 0;
-      if (hasInjectedNode) {
+      if (hasInjectedNode && !filled) {
+        filled = true;
         setHasFilledAd(true);
+        onFilled?.();
       }
       placeholderEl.querySelectorAll('a[href]').forEach((anchor) => {
         anchor.setAttribute('target', '_blank');
@@ -136,6 +149,12 @@ export const EzoicBanner: React.FC<EzoicBannerProps> = ({
     };
 
     const timer = setInterval(inspectContainer, 1000);
+    const unfilledTimeout = setTimeout(() => {
+      if (!filled) {
+        onUnfilled?.();
+      }
+    }, isPreviewOrLocalHost() ? 1500 : 5000);
+
     let observer: MutationObserver | null = null;
     if (placeholderEl && typeof MutationObserver !== 'undefined') {
       observer = new MutationObserver(inspectContainer);
@@ -144,6 +163,7 @@ export const EzoicBanner: React.FC<EzoicBannerProps> = ({
 
     return () => {
       clearInterval(timer);
+      clearTimeout(unfilledTimeout);
       observer?.disconnect();
       try {
         window.ezstandalone?.cmd?.push(() => {
@@ -153,7 +173,7 @@ export const EzoicBanner: React.FC<EzoicBannerProps> = ({
         // Ignore cleanup failures
       }
     };
-  }, [numericId, cmpEnabled]);
+  }, [numericId, cmpEnabled, onUnfilled, onFilled]);
 
   let containerStyle = 'w-full max-w-5xl';
   if (slotType === 'rectangle') {

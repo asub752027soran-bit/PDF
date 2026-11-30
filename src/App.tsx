@@ -49,6 +49,7 @@ import { TOOLS } from './data/toolsData';
 import { TOOL_SEO_DETAILS } from './data/toolSeoData';
 import { CategoryType, AdminConfig } from './types';
 import { LanguageCode } from './data/translations';
+import { useLanguage } from './lib/LanguageContext';
 import { updateSEOMeta } from './utils/seo';
 import { Megaphone, AlertTriangle } from 'lucide-react';
 import { GlobalDropZone } from './components/common/GlobalDropZone';
@@ -181,10 +182,30 @@ export default function App() {
     }
   });
 
-  // Language state
+  // Language state synchronized with LanguageContext & localStorage
+  const { setLanguage: setContextLanguage } = useLanguage();
   const [currentLanguage, setCurrentLanguage] = useState<LanguageCode>(() => {
-    return (localStorage.getItem('pdfeditfy_lang') as LanguageCode) || 'en';
+    try {
+      const saved = localStorage.getItem('pdfeditfy_lang') as LanguageCode;
+      if (saved === 'en' || saved === 'es' || saved === 'fr' || saved === 'de') {
+        return saved;
+      }
+    } catch {
+      // Ignore storage access errors
+    }
+    return 'en';
   });
+
+  const handleSelectLanguage = (lang: LanguageCode) => {
+    setCurrentLanguage(lang);
+    setContextLanguage(lang);
+    try {
+      localStorage.setItem('pdfeditfy_lang', lang);
+    } catch {
+      // Ignore storage access errors
+    }
+    document.documentElement.lang = lang;
+  };
 
   // Global Drag and Drop dropped files state
   const [droppedFiles, setDroppedFiles] = useState<{ files: File[]; timestamp: number } | null>(null);
@@ -616,7 +637,7 @@ export default function App() {
         setDarkMode={setDarkMode}
         onGoHome={handleGoHome}
         currentLanguage={currentLanguage}
-        onSelectLanguage={setCurrentLanguage}
+        onSelectLanguage={handleSelectLanguage}
       />
 
       {/* Maintenance Mode Overlay Notice */}
@@ -733,6 +754,7 @@ export default function App() {
                 ezoicSiteId={adminConfig.ezoicSiteId}
                 ezoicCmpEnabled={adminConfig.ezoicCmpEnabled}
                 ezoicPlaceholders={adminConfig.ezoicPlaceholders}
+                incomingFiles={droppedFiles}
               >
                 {activeToolId === 'edit-pdf' && <PDFEditorTool mode="edit" onBack={handleGoHome} initialFile={droppedFiles?.files[0]} />}
                 {activeToolId === 'watermark-pdf' && <PDFSecurityTool mode="watermark" onBack={handleGoHome} initialFile={droppedFiles?.files[0]} />}
@@ -818,7 +840,7 @@ export default function App() {
         onOpenPage={handleOpenPage}
       />
 
-      <CookieBanner />
+      <CookieBanner onOpenPage={handleOpenPage} />
 
       {/* Global Progress Indicator for Long Operations */}
       <GlobalProgressBar />

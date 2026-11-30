@@ -46,7 +46,7 @@ export const CustomAdsPanel: React.FC<CustomAdsPanelProps> = ({
   showToast,
 }) => {
   const customAds = config.customAds || [];
-  const currentMode = config.adServingMode || 'hybrid';
+  const currentMode = config.adServingMode || 'adsense_only';
 
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [editingAd, setEditingAd] = useState<CustomAdItem | null>(null);
@@ -81,16 +81,16 @@ export const CustomAdsPanel: React.FC<CustomAdsPanelProps> = ({
 
   const handleOpenAddModal = (preset?: Partial<CustomAdItem>) => {
     setEditingAd(null);
-    setFormTitle(preset?.title || 'Exclusive Partner Offer – Special Discount');
-    setFormDescription(preset?.description || 'Get high-speed document tools & encrypted storage today.');
+    setFormTitle(preset?.title || 'Partner Offer');
+    setFormDescription(preset?.description || 'Explore our recommended partner solution.');
     setFormSponsorName(preset?.sponsorName || 'Direct Sponsor');
-    setFormTargetUrl(preset?.targetUrl || 'https://pdfeditfy.com');
+    setFormTargetUrl(preset?.targetUrl || '');
     setFormAdType(preset?.adType || 'card');
     setFormImageUrl(preset?.imageUrl || '');
     setFormHtmlContent(preset?.htmlContent || '');
     setFormScriptCode(preset?.scriptCode || '');
-    setFormCtaText(preset?.ctaText || 'Get Deal');
-    setFormBadgeText(preset?.badgeText || 'Special Offer');
+    setFormCtaText(preset?.ctaText || 'Learn More');
+    setFormBadgeText(preset?.badgeText || 'Sponsored');
     setFormGradient(preset?.bgGradient || 'blue');
     setFormSlots(preset?.slots || ['leaderboard', 'banner', 'sidebar', 'homepage_top', 'homepage_bottom']);
     setFormTargetTools(preset?.targetTools || ['all']);
@@ -235,22 +235,22 @@ export const CustomAdsPanel: React.FC<CustomAdsPanelProps> = ({
 
   const draftAd: CustomAdItem = {
     id: 'draft-preview',
-    title: formTitle || 'Exclusive Partner Offer – Special Discount',
-    description: formDescription || 'Accelerate workflows with secure high-speed document tools.',
+    title: formTitle || 'Sponsored Partner Title',
+    description: formDescription || 'Preview of your custom sponsor banner.',
     sponsorName: formSponsorName || 'Direct Sponsor',
-    targetUrl: formTargetUrl || 'https://pdfeditfy.com',
+    targetUrl: formTargetUrl || '#',
     adType: formAdType,
     imageUrl: formImageUrl,
     htmlContent: formHtmlContent,
     scriptCode: formScriptCode,
-    ctaText: formCtaText || 'Claim Deal',
-    badgeText: formBadgeText || 'Special Offer',
+    ctaText: formCtaText || 'Learn More',
+    badgeText: formBadgeText || 'Sponsored',
     bgGradient: formGradient,
     slots: formSlots,
     targetTools: formTargetTools,
     enabled: true,
-    impressions: 1250,
-    clicks: 84,
+    impressions: 0,
+    clicks: 0,
     createdAt: new Date().toISOString().split('T')[0],
   };
 
@@ -496,24 +496,24 @@ export const CustomAdsPanel: React.FC<CustomAdsPanelProps> = ({
           <button
             onClick={() =>
               handleOpenAddModal({
-                title: 'PDF Pro Desktop Editor – Lifetime Deal 50% Off',
-                description: 'Fast offline editing, conversion & unlimited batch OCR processing without subscription fees.',
-                sponsorName: 'PDF Desktop Pro',
-                ctaText: 'Claim 50% Off',
-                badgeText: 'Top Rated',
+                title: 'Sponsor Product Name',
+                description: 'Describe your real sponsor product or affiliate offer here before publishing.',
+                sponsorName: 'Direct Sponsor',
+                ctaText: 'Visit Sponsor',
+                badgeText: 'Sponsored',
                 bgGradient: 'blue',
                 adType: 'card',
-                targetUrl: 'https://pdfeditfy.com?ref=partner-50',
+                targetUrl: 'https://example-partner.com',
                 slots: ['leaderboard', 'banner', 'sidebar', 'homepage_top'],
               })
             }
             className="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/60 hover:bg-blue-50 dark:hover:bg-blue-950/40 border border-slate-200/80 dark:border-slate-700/80 text-left transition-all group cursor-pointer"
           >
             <span className="text-xs font-bold text-slate-900 dark:text-white group-hover:text-blue-600 block">
-              💻 Software Affiliate Promo
+              Sponsor Promo Card
             </span>
             <span className="text-[11px] text-slate-400 line-clamp-2 mt-0.5">
-              High-converting visual promo card for desktop PDF licenses &amp; affiliate links.
+              Clean native sponsor card template with outbound link and CTR tracking.
             </span>
           </button>
 
@@ -521,27 +521,27 @@ export const CustomAdsPanel: React.FC<CustomAdsPanelProps> = ({
           <button
             onClick={() =>
               handleOpenAddModal({
-                title: 'CloudVault Backup 50GB Free (HTML Banner)',
-                sponsorName: 'CloudVault Inc',
+                title: 'Custom HTML Sponsor Banner',
+                sponsorName: 'Direct Partner',
                 adType: 'custom_html',
                 htmlContent: `<div style="background: linear-gradient(135deg, #059669, #0f172a); border-radius: 12px; padding: 14px 20px; color: #fff; display: flex; align-items: center; justify-content: space-between; gap: 12px;">
   <div>
-    <div style="font-size: 13px; font-weight: 800;">⚡ 50GB Encrypted Cloud Storage – Free Forever</div>
-    <div style="font-size: 11px; opacity: 0.85;">Zero-knowledge AES-256 backup for your documents & contracts.</div>
+    <div style="font-size: 13px; font-weight: 800;">Sponsor Headline</div>
+    <div style="font-size: 11px; opacity: 0.85;">Short description of your partner campaign.</div>
   </div>
-  <a href="https://pdfeditfy.com?aff=cloudvault" target="_blank" rel="sponsored" style="background: #10b981; color: #022c22; padding: 8px 16px; border-radius: 8px; font-size: 12px; font-weight: 900; text-decoration: none; white-space: nowrap;">Get 50GB Free</a>
+  <a href="https://example-partner.com" target="_blank" rel="sponsored noopener noreferrer" style="background: #10b981; color: #022c22; padding: 8px 16px; border-radius: 8px; font-size: 12px; font-weight: 900; text-decoration: none; white-space: nowrap;">Learn More</a>
 </div>`,
-                targetUrl: 'https://pdfeditfy.com?aff=cloudvault',
+                targetUrl: 'https://example-partner.com',
                 slots: ['banner', 'sidebar', 'homepage_bottom'],
               })
             }
             className="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/60 hover:bg-emerald-50 dark:hover:bg-emerald-950/40 border border-slate-200/80 dark:border-slate-700/80 text-left transition-all group cursor-pointer"
           >
             <span className="text-xs font-bold text-slate-900 dark:text-white group-hover:text-emerald-600 block">
-              🏷️ Custom HTML Banner
+              Custom HTML Banner
             </span>
             <span className="text-[11px] text-slate-400 line-clamp-2 mt-0.5">
-              Rich custom HTML container with gradient styling and affiliate CTA button.
+              Rich custom HTML container with gradient styling and outbound CTA link.
             </span>
           </button>
 
@@ -552,13 +552,8 @@ export const CustomAdsPanel: React.FC<CustomAdsPanelProps> = ({
                 title: 'Third-Party Ad Network Tag / JS Script',
                 sponsorName: 'Ad Network Partner',
                 adType: 'script',
-                htmlContent: `<div id="partner-ad-unit" class="text-center p-3">
-  <!-- Injected Ad Network Widget Placeholder -->
-  <div style="padding: 12px; border: 1px dashed #3b82f6; border-radius: 8px; font-size: 11px; color: #3b82f6; font-family: monospace;">
-    [Active Ad Script Tag / Affiliate Iframe Container]
-  </div>
-</div>`,
-                scriptCode: `console.log("Custom ad script initialized successfully for slot");`,
+                htmlContent: `<!-- Paste your verified ad network container HTML / script snippet below -->\n<div id="partner-ad-unit"></div>`,
+                scriptCode: ``,
                 targetUrl: '#',
                 slots: ['sidebar', 'banner', 'leaderboard'],
               })
@@ -566,35 +561,32 @@ export const CustomAdsPanel: React.FC<CustomAdsPanelProps> = ({
             className="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/60 hover:bg-purple-50 dark:hover:bg-purple-950/40 border border-slate-200/80 dark:border-slate-700/80 text-left transition-all group cursor-pointer"
           >
             <span className="text-xs font-bold text-slate-900 dark:text-white group-hover:text-purple-600 block">
-              📜 JS Ad Script / Tag
+              JS Ad Script / Tag
             </span>
             <span className="text-[11px] text-slate-400 line-clamp-2 mt-0.5">
-              Inject external ad networks (Media.net, BuySellAds, PropellerAds, Ezoic).
+              Inject external ad network tags (Media.net, BuySellAds, PropellerAds, Ezoic).
             </span>
           </button>
 
-          {/* Preset 4: VPN & Security Affiliate */}
+          {/* Preset 4: Image Banner Ad */}
           <button
             onClick={() =>
               handleOpenAddModal({
-                title: 'High-Speed Privacy VPN – 82% Off + 3 Mo Free',
-                description: 'Browse, convert, and download files with 100% hidden IP and encrypted tunnel.',
-                sponsorName: 'CyberGuard VPN',
-                ctaText: 'Get 82% Off',
-                badgeText: 'Exclusive Deal',
-                bgGradient: 'purple',
-                adType: 'card',
-                targetUrl: 'https://pdfeditfy.com?aff=vpn82',
-                slots: ['leaderboard', 'sidebar', 'homepage_top'],
+                title: 'Sponsored Image Banner (728x90 / 300x250)',
+                sponsorName: 'Direct Advertiser',
+                adType: 'image',
+                imageUrl: '',
+                targetUrl: 'https://example-partner.com',
+                slots: ['leaderboard', 'sidebar', 'homepage_bottom'],
               })
             }
             className="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/60 hover:bg-amber-50 dark:hover:bg-amber-950/40 border border-slate-200/80 dark:border-slate-700/80 text-left transition-all group cursor-pointer"
           >
             <span className="text-xs font-bold text-slate-900 dark:text-white group-hover:text-amber-600 block">
-              🛡️ VPN Affiliate Promo
+              Image Banner Ad
             </span>
             <span className="text-[11px] text-slate-400 line-clamp-2 mt-0.5">
-              High affiliate payout privacy &amp; security promotion for document users.
+              Display a hosted 728x90, 468x60, or 300x250 image creative with target link.
             </span>
           </button>
 
