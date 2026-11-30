@@ -1,4 +1,4 @@
-import React, { useState, useEffect, lazy, Suspense } from 'react';
+import React, { useState, useEffect, useCallback, lazy, Suspense } from 'react';
 import { Header } from './components/Header';
 import { Sidebar } from './components/Sidebar';
 import { Hero } from './components/Hero';
@@ -54,6 +54,7 @@ import { updateSEOMeta } from './utils/seo';
 import { Megaphone, AlertTriangle } from 'lucide-react';
 import { GlobalDropZone } from './components/common/GlobalDropZone';
 import { GlobalProgressBar } from './components/common/GlobalProgressBar';
+import { QuickSearchModal } from './components/common/QuickSearchModal';
 
 
 const DEFAULT_ADMIN_CONFIG: AdminConfig = {
@@ -108,6 +109,7 @@ export default function App() {
   const [searchQuery, setSearchQuery] = useState('');
   const [activeBlogSlug, setActiveBlogSlug] = useState<string | null>(null);
   const [disabledToolNotice, setDisabledToolNotice] = useState<string | null>(null);
+  const [isSearchOpen, setIsSearchOpen] = useState<boolean>(false);
 
   // Single Admin State & Config
   const [adminConfig, setAdminConfig] = useState<AdminConfig>(() => {
@@ -587,18 +589,102 @@ export default function App() {
     }
   };
 
-  const handleGoHome = () => {
+  const handleGoHome = useCallback(() => {
     setActiveToolId(null);
     setActivePage(null);
     setActiveBlogSlug(null);
     setIsNotFound(false);
     setSearchQuery('');
+    setDroppedFiles(null);
     window.scrollTo({ top: 0, behavior: 'smooth' });
 
     if (window.location.pathname !== '/') {
       window.history.pushState({}, '', '/');
     }
-  };
+  }, []);
+
+  // Global keyboard shortcuts for productivity:
+  // - Ctrl+K / Cmd+K (or '/' outside inputs): Open Quick Tool Search
+  // - Esc: Close active search/modal, blur input or clear homepage filter, or go home / clear current tool
+  useEffect(() => {
+    const isEditableElement = (el: Element | null): el is HTMLElement => {
+      if (!el || !(el instanceof HTMLElement)) return false;
+      const tag = el.tagName;
+      return tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || el.isContentEditable;
+    };
+
+    const handleGlobalKeyDown = (e: KeyboardEvent) => {
+      // Ctrl+K or Cmd+K opens/toggles quick tool search from anywhere
+      if ((e.ctrlKey || e.metaKey) && !e.altKey && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        setIsSearchOpen((prev) => !prev);
+        return;
+      }
+
+      // Forward slash opens quick search when not typing in an editable field
+      if (
+        e.key === '/' &&
+        !e.ctrlKey &&
+        !e.metaKey &&
+        !e.altKey &&
+        !isEditableElement(document.activeElement)
+      ) {
+        e.preventDefault();
+        setIsSearchOpen(true);
+        return;
+      }
+
+      if (e.key === 'Escape') {
+        if (e.defaultPrevented) return;
+
+        if (isSearchOpen) {
+          e.preventDefault();
+          setIsSearchOpen(false);
+          return;
+        }
+
+        if (showAdminLogin) {
+          e.preventDefault();
+          setShowAdminLogin(false);
+          return;
+        }
+
+        if (isEditableElement(document.activeElement)) {
+          document.activeElement.blur();
+          if (!activeToolId && !activePage && !isNotFound && searchQuery) {
+            setSearchQuery('');
+          }
+          return;
+        }
+
+        if (activeToolId || activePage || isNotFound) {
+          e.preventDefault();
+          handleGoHome();
+          return;
+        }
+
+        if (searchQuery || currentCategory !== 'All' || disabledToolNotice) {
+          e.preventDefault();
+          setSearchQuery('');
+          setCurrentCategory('All');
+          setDisabledToolNotice(null);
+        }
+      }
+    };
+
+    window.addEventListener('keydown', handleGlobalKeyDown);
+    return () => window.removeEventListener('keydown', handleGlobalKeyDown);
+  }, [
+    isSearchOpen,
+    showAdminLogin,
+    activeToolId,
+    activePage,
+    isNotFound,
+    searchQuery,
+    currentCategory,
+    disabledToolNotice,
+    handleGoHome,
+  ]);
 
   return (
     <div className="min-h-screen bg-slate-50 dark:bg-slate-950 text-slate-800 dark:text-slate-100 flex flex-col font-sans transition-colors duration-200 overflow-x-clip">
@@ -638,6 +724,7 @@ export default function App() {
         onGoHome={handleGoHome}
         currentLanguage={currentLanguage}
         onSelectLanguage={handleSelectLanguage}
+        onOpenQuickSearch={() => setIsSearchOpen(true)}
       />
 
       {/* Maintenance Mode Overlay Notice */}
@@ -856,6 +943,15 @@ export default function App() {
         onClose={() => setShowAdminLogin(false)}
         onLoginSuccess={handleAdminLoginSuccess}
         currentPasscode={adminConfig.adminPasscode}
+      />
+
+      <QuickSearchModal
+        isOpen={isSearchOpen}
+        onClose={() => setIsSearchOpen(false)}
+        onSelectTool={handleSelectTool}
+        initialQuery={searchQuery}
+        recentlyUsed={recentlyUsed}
+        disabledTools={adminConfig.disabledTools}
       />
 
     </div>

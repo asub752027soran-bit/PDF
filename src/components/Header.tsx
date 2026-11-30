@@ -31,6 +31,7 @@ interface HeaderProps {
   onGoHome: () => void;
   currentLanguage?: LanguageCode;
   onSelectLanguage?: (lang: LanguageCode) => void;
+  onOpenQuickSearch?: () => void;
 }
 
 export const Header: React.FC<HeaderProps> = ({
@@ -46,6 +47,7 @@ export const Header: React.FC<HeaderProps> = ({
   onGoHome,
   currentLanguage: propCurrentLanguage,
   onSelectLanguage,
+  onOpenQuickSearch,
 }) => {
   const [showRecentDropdown, setShowRecentDropdown] = useState(false);
   const [isCopied, setIsCopied] = useState(false);
@@ -134,22 +136,43 @@ export const Header: React.FC<HeaderProps> = ({
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder={t('searchPlaceholder')}
-            className="w-full pl-10 pr-8 py-2 bg-slate-100 dark:bg-slate-800 text-slate-900 dark:text-slate-100 border-none rounded-full text-xs font-medium focus:ring-2 focus:ring-blue-500 outline-none transition-all placeholder:text-slate-400 dark:placeholder:text-slate-500"
+            className="w-full pl-10 pr-16 py-2 bg-slate-100 dark:bg-slate-800 text-slate-900 dark:text-slate-100 border-none rounded-full text-xs font-medium focus:ring-2 focus:ring-blue-500 outline-none transition-all placeholder:text-slate-400 dark:placeholder:text-slate-500"
           />
           <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-2.5" />
-          {searchQuery && (
+          {searchQuery ? (
             <button
               onClick={() => setSearchQuery('')}
-              className="absolute right-2.5 top-2.5 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200"
+              className="absolute right-2.5 top-2.5 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 cursor-pointer"
+              aria-label="Clear search"
             >
               <X className="w-3.5 h-3.5" />
             </button>
-          )}
+          ) : onOpenQuickSearch ? (
+            <button
+              type="button"
+              onClick={onOpenQuickSearch}
+              title="Open Quick Search (Ctrl+K)"
+              className="absolute right-2.5 top-1.5 px-1.5 py-0.5 rounded bg-white dark:bg-slate-700 border border-slate-200 dark:border-slate-600 text-[10px] font-mono font-bold text-slate-400 dark:text-slate-300 hover:text-blue-600 dark:hover:text-blue-400 transition-colors cursor-pointer"
+            >
+              Ctrl+K
+            </button>
+          ) : null}
         </div>
       </div>
 
       {/* Nav Menu Actions */}
       <div className="flex items-center gap-3 sm:gap-4 text-xs font-semibold shrink-0">
+        {onOpenQuickSearch && (
+          <button
+            type="button"
+            onClick={onOpenQuickSearch}
+            className="sm:hidden p-2 rounded-lg text-slate-500 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer"
+            title="Search tools (Ctrl+K)"
+            aria-label="Search tools"
+          >
+            <Search className="w-4 h-4" />
+          </button>
+        )}
         <button
           onClick={() => {
             onSelectCategory('All');
