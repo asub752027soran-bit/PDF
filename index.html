@@ -108,15 +108,17 @@
   </head>
   <body>
     <div id="root">
-      <!-- Semantic crawlable fallback for search engines & AdSense review crawlers -->
+      <!-- SSR_ROOT_START -->
       <div style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; color: #1e293b; background: #f8fafc; min-height: 100vh; padding: 24px;">
-        <header style="max-width: 1200px; margin: 0 auto 32px; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #e2e8f0; padding-bottom: 16px;">
+        <header style="max-width: 1200px; margin: 0 auto 32px; display: flex; flex-wrap: wrap; gap: 16px; justify-content: space-between; align-items: center; border-bottom: 1px solid #e2e8f0; padding-bottom: 16px;">
           <div>
             <a href="/" style="font-size: 24px; font-weight: 800; color: #2563eb; text-decoration: none;">PDF Editfy</a>
             <p style="margin: 4px 0 0; font-size: 14px; color: #64748b;">Free Online PDF Editor, Converter &amp; Document Suite</p>
           </div>
-          <nav style="display: flex; gap: 16px; font-size: 14px; font-weight: 600;">
+          <nav aria-label="Primary Navigation" style="display: flex; flex-wrap: wrap; gap: 16px; font-size: 14px; font-weight: 600;">
             <a href="/#tools" style="color: #334155; text-decoration: none;">All Tools</a>
+            <a href="/tool/compress-pdf" style="color: #334155; text-decoration: none;">Compress PDF</a>
+            <a href="/tool/gst-invoice-generator" style="color: #334155; text-decoration: none;">GST Invoice</a>
             <a href="/blog" style="color: #334155; text-decoration: none;">Guides &amp; Blog</a>
             <a href="/faq" style="color: #334155; text-decoration: none;">FAQ</a>
             <a href="/about" style="color: #334155; text-decoration: none;">About</a>
@@ -129,23 +131,23 @@
             <h1 style="font-size: 36px; font-weight: 800; color: #0f172a; margin-bottom: 16px; line-height: 1.2;">
               Free Online PDF Editor, Converter &amp; Document Workstation
             </h1>
-            <p style="font-size: 18px; color: #475569; max-width: 800px; margin: 0 auto 24px; line-height: 1.6;">
-              Edit, convert, compress, merge, split, sign, and organize PDF documents securely in your web browser. 
-              100% private client-side processing with zero file uploads, zero account registration, and zero permanent file storage.
+            <p style="font-size: 18px; color: #475569; max-width: 820px; margin: 0 auto 24px; line-height: 1.6;">
+              Edit, convert, compress, merge, split, sign, OCR, and organize PDF, Office, and image files securely inside your web browser.
+              26+ fast utilities with zero mandatory account sign-up, zero watermarks, and private local processing.
             </p>
           </section>
 
           <section id="tools" style="margin-bottom: 48px;">
-            <h2 style="font-size: 24px; font-weight: 700; color: #0f172a; margin-bottom: 24px;">Featured Online Document Tools</h2>
+            <h2 style="font-size: 24px; font-weight: 700; color: #0f172a; margin-bottom: 24px;">Featured Online Document &amp; Image Tools</h2>
             <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 20px;">
               <article style="background: #ffffff; padding: 20px; border-radius: 12px; border: 1px solid #e2e8f0;">
                 <h3 style="margin-top: 0; font-size: 18px;"><a href="/tool/edit-pdf" style="color: #2563eb; text-decoration: none;">PDF Editor</a></h3>
-                <p style="font-size: 14px; color: #64748b; line-height: 1.5;">Add text, shapes, highlights, freehand drawing, whiteout redactions, and digital signatures directly on your PDF pages.</p>
+                <p style="font-size: 14px; color: #64748b; line-height: 1.5;">Add text, shapes, highlights, freehand drawing, whiteout patches, and digital signatures directly on your PDF pages.</p>
               </article>
 
               <article style="background: #ffffff; padding: 20px; border-radius: 12px; border: 1px solid #e2e8f0;">
                 <h3 style="margin-top: 0; font-size: 18px;"><a href="/tool/compress-pdf" style="color: #2563eb; text-decoration: none;">Compress PDF</a></h3>
-                <p style="font-size: 14px; color: #64748b; line-height: 1.5;">Reduce PDF file size up to 90% while maintaining crisp typography and high visual clarity. Extreme, recommended, and low compression presets.</p>
+                <p style="font-size: 14px; color: #64748b; line-height: 1.5;">Reduce PDF file size up to 85% while maintaining crisp typography and visual clarity across Extreme, Recommended, and Light presets.</p>
               </article>
 
               <article style="background: #ffffff; padding: 20px; border-radius: 12px; border: 1px solid #e2e8f0;">
@@ -164,38 +166,23 @@
               </article>
 
               <article style="background: #ffffff; padding: 20px; border-radius: 12px; border: 1px solid #e2e8f0;">
-                <h3 style="margin-top: 0; font-size: 18px;"><a href="/tool/word-to-pdf" style="color: #2563eb; text-decoration: none;">Word to PDF Converter</a></h3>
-                <p style="font-size: 14px; color: #64748b; line-height: 1.5;">Convert Microsoft Word (.docx, .doc) files into print-ready PDF files with 100% accurate styling.</p>
-              </article>
-
-              <article style="background: #ffffff; padding: 20px; border-radius: 12px; border: 1px solid #e2e8f0;">
                 <h3 style="margin-top: 0; font-size: 18px;"><a href="/tool/pdf-to-excel" style="color: #2563eb; text-decoration: none;">PDF to Excel Converter</a></h3>
-                <p style="font-size: 14px; color: #64748b; line-height: 1.5;">Extract structured tables from PDF documents directly into clean Microsoft Excel spreadsheets (.xlsx) and CSV.</p>
+                <p style="font-size: 14px; color: #64748b; line-height: 1.5;">Extract structured tables from PDF statements and invoices directly into clean Microsoft Excel (.xlsx) and CSV spreadsheets.</p>
               </article>
 
               <article style="background: #ffffff; padding: 20px; border-radius: 12px; border: 1px solid #e2e8f0;">
-                <h3 style="margin-top: 0; font-size: 18px;"><a href="/tool/image-to-pdf" style="color: #2563eb; text-decoration: none;">Image to PDF</a></h3>
-                <p style="font-size: 14px; color: #64748b; line-height: 1.5;">Transform JPG, PNG, WebP, GIF, and HEIC images into a single high-quality PDF document.</p>
+                <h3 style="margin-top: 0; font-size: 18px;"><a href="/tool/gst-invoice-generator" style="color: #2563eb; text-decoration: none;">GST Invoice Generator</a></h3>
+                <p style="font-size: 14px; color: #64748b; line-height: 1.5;">Create itemized A4 GST tax invoices with company logo, HSN/SAC codes, CGST &amp; SGST breakdown, bank details, and signature.</p>
+              </article>
+
+              <article style="background: #ffffff; padding: 20px; border-radius: 12px; border: 1px solid #e2e8f0;">
+                <h3 style="margin-top: 0; font-size: 18px;"><a href="/tool/image-enhancer" style="color: #2563eb; text-decoration: none;">Blur to Clear &amp; Old Photo Restorer</a></h3>
+                <p style="font-size: 14px; color: #64748b; line-height: 1.5;">Sharpen blurry photos and text and restore faded, yellowed, or dusty vintage photos with real-time Before/After comparison.</p>
               </article>
 
               <article style="background: #ffffff; padding: 20px; border-radius: 12px; border: 1px solid #e2e8f0;">
                 <h3 style="margin-top: 0; font-size: 18px;"><a href="/tool/ocr-reader" style="color: #2563eb; text-decoration: none;">OCR Text Extractor</a></h3>
                 <p style="font-size: 14px; color: #64748b; line-height: 1.5;">Optical Character Recognition (OCR) to extract editable text from scanned documents and images in over 100 languages.</p>
-              </article>
-
-              <article style="background: #ffffff; padding: 20px; border-radius: 12px; border: 1px solid #e2e8f0;">
-                <h3 style="margin-top: 0; font-size: 18px;"><a href="/tool/watermark-pdf" style="color: #2563eb; text-decoration: none;">Watermark PDF</a></h3>
-                <p style="font-size: 14px; color: #64748b; line-height: 1.5;">Protect your documents by adding customizable text or image watermarks with precise opacity, rotation, and positioning.</p>
-              </article>
-
-              <article style="background: #ffffff; padding: 20px; border-radius: 12px; border: 1px solid #e2e8f0;">
-                <h3 style="margin-top: 0; font-size: 18px;"><a href="/tool/lock-pdf" style="color: #2563eb; text-decoration: none;">Password Protect PDF</a></h3>
-                <p style="font-size: 14px; color: #64748b; line-height: 1.5;">Secure your PDF documents with AES 128-bit or 256-bit encryption and custom password protection.</p>
-              </article>
-
-              <article style="background: #ffffff; padding: 20px; border-radius: 12px; border: 1px solid #e2e8f0;">
-                <h3 style="margin-top: 0; font-size: 18px;"><a href="/tool/image-to-url" style="color: #2563eb; text-decoration: none;">Image to Short URL &amp; Base64</a></h3>
-                <p style="font-size: 14px; color: #64748b; line-height: 1.5;">Convert images into instant shareable short links, raw image endpoints, and Base64 data URIs.</p>
               </article>
             </div>
           </section>
@@ -204,16 +191,16 @@
             <h2 style="font-size: 22px; font-weight: 700; color: #0f172a; margin-top: 0;">Why Choose PDF Editfy?</h2>
             <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 24px; margin-top: 20px;">
               <div>
-                <h4 style="font-size: 16px; color: #2563eb; margin: 0 0 8px;">100% Private &amp; Secure</h4>
-                <p style="font-size: 14px; color: #64748b; line-height: 1.5; margin: 0;">Your files are processed directly inside your browser using WebAssembly. Your documents are never permanently stored on external servers.</p>
+                <h3 style="font-size: 16px; color: #2563eb; margin: 0 0 8px;">100% Private &amp; Secure</h3>
+                <p style="font-size: 14px; color: #64748b; line-height: 1.5; margin: 0;">Your files are processed directly inside your browser using WebAssembly and HTML5 Canvas without permanent server storage.</p>
               </div>
               <div>
-                <h4 style="font-size: 16px; color: #2563eb; margin: 0 0 8px;">Zero Cost &amp; No Sign-Up</h4>
+                <h3 style="font-size: 16px; color: #2563eb; margin: 0 0 8px;">Zero Cost &amp; No Sign-Up</h3>
                 <p style="font-size: 14px; color: #64748b; line-height: 1.5; margin: 0;">No credit card, no registration, and no software installations. Enjoy completely free PDF and image utilities anytime.</p>
               </div>
               <div>
-                <h4 style="font-size: 16px; color: #2563eb; margin: 0 0 8px;">Cross-Device Support</h4>
-                <p style="font-size: 14px; color: #64748b; line-height: 1.5; margin: 0;">Works smoothly across desktop Chrome, Firefox, Safari, Edge, Android, iOS Safari, iPads, and Chromebooks.</p>
+                <h3 style="font-size: 16px; color: #2563eb; margin: 0 0 8px;">Practical Guides &amp; Documentation</h3>
+                <p style="font-size: 14px; color: #64748b; line-height: 1.5; margin: 0;">Read our <a href="/blog" style="color: #2563eb; text-decoration: none;">Knowledge Hub</a> and <a href="/faq" style="color: #2563eb; text-decoration: none;">FAQ</a> for step-by-step file optimization, OCR, and billing tutorials.</p>
               </div>
             </div>
           </section>
@@ -223,7 +210,7 @@
           <div>
             <p style="margin: 0;">&copy; 2026 PDF Editfy. All rights reserved. Secure, private document tools.</p>
           </div>
-          <div style="display: flex; gap: 16px; margin-top: 8px;">
+          <div style="display: flex; flex-wrap: wrap; gap: 16px; margin-top: 8px;">
             <a href="/about" style="color: #64748b; text-decoration: none;">About Us</a>
             <a href="/contact" style="color: #64748b; text-decoration: none;">Contact Support</a>
             <a href="/privacy" style="color: #64748b; text-decoration: none;">Privacy Policy</a>
@@ -234,6 +221,7 @@
           </div>
         </footer>
       </div>
+      <!-- SSR_ROOT_END -->
     </div>
     <script type="module" src="/src/main.tsx"></script>
   </body>

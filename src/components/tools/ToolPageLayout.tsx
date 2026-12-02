@@ -253,22 +253,28 @@ export const ToolPageLayout: React.FC<ToolPageLayoutProps> = ({
           
           {/* Breadcrumbs Navigation */}
           <nav aria-label="Breadcrumb" className="flex items-center gap-1.5 text-xs text-slate-500 dark:text-slate-400 font-medium">
-            <button
-              onClick={onGoHome}
+            <a
+              href="/"
+              onClick={(e) => {
+                e.preventDefault();
+                onGoHome();
+              }}
               className="hover:text-blue-600 dark:hover:text-blue-400 transition-colors"
             >
               Home
-            </button>
+            </a>
             <ChevronRight className="w-3.5 h-3.5 text-slate-400" />
-            <button
-              onClick={() => {
+            <a
+              href={`/#${encodeURIComponent(tool.category)}`}
+              onClick={(e) => {
+                e.preventDefault();
                 if (onSelectCategory) onSelectCategory(tool.category);
                 onGoHome();
               }}
               className="hover:text-blue-600 dark:hover:text-blue-400 transition-colors"
             >
               {tool.category}
-            </button>
+            </a>
             <ChevronRight className="w-3.5 h-3.5 text-slate-400" />
             <span className="text-slate-900 dark:text-white font-bold truncate">
               {tool.name}
@@ -526,20 +532,28 @@ export const ToolPageLayout: React.FC<ToolPageLayoutProps> = ({
                   <Layers className="w-4 h-4 text-blue-600" />
                   Related PDF &amp; Document Tools
                 </h2>
-                <button
-                  onClick={onGoHome}
+                <a
+                  href="/"
+                  onClick={(e) => {
+                    e.preventDefault();
+                    onGoHome();
+                  }}
                   className="text-xs font-bold text-blue-600 hover:text-blue-500 transition-colors flex items-center gap-1"
                 >
                   View All Tools <ArrowRight className="w-3.5 h-3.5" />
-                </button>
+                </a>
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4">
                 {relatedTools.map((relTool) => (
-                  <div
+                  <a
                     key={relTool.id}
-                    onClick={() => onSelectTool(relTool.id)}
-                    className="p-4 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:border-blue-500 dark:hover:border-blue-500 transition-all cursor-pointer group shadow-xs space-y-1.5"
+                    href={`/tool/${relTool.id}`}
+                    onClick={(e) => {
+                      e.preventDefault();
+                      onSelectTool(relTool.id);
+                    }}
+                    className="p-4 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:border-blue-500 dark:hover:border-blue-500 transition-all cursor-pointer group shadow-xs space-y-1.5 block"
                   >
                     <div className="flex items-center justify-between">
                       <span className="font-bold text-xs text-slate-900 dark:text-white group-hover:text-blue-600 transition-colors">
@@ -552,7 +566,7 @@ export const ToolPageLayout: React.FC<ToolPageLayoutProps> = ({
                     <p className="text-[11px] text-slate-500 dark:text-slate-400 line-clamp-2">
                       {relTool.description}
                     </p>
-                  </div>
+                  </a>
                 ))}
               </div>
             </section>
@@ -616,14 +630,18 @@ export const ToolPageLayout: React.FC<ToolPageLayoutProps> = ({
                 </h4>
                 <div className="space-y-1.5">
                   {relatedTools.slice(0, 3).map((rt) => (
-                    <button
+                    <a
                       key={rt.id}
-                      onClick={() => onSelectTool(rt.id)}
+                      href={`/tool/${rt.id}`}
+                      onClick={(e) => {
+                        e.preventDefault();
+                        onSelectTool(rt.id);
+                      }}
                       className="w-full text-left p-2 rounded-xl bg-slate-50 dark:bg-slate-800/50 hover:bg-blue-50 dark:hover:bg-blue-950/40 text-xs font-medium text-slate-800 dark:text-slate-200 hover:text-blue-600 dark:hover:text-blue-400 transition-colors flex items-center justify-between"
                     >
                       <span className="truncate">{rt.name}</span>
                       <ChevronRight className="w-3.5 h-3.5 text-slate-400 shrink-0" />
-                    </button>
+                    </a>
                   ))}
                 </div>
               </div>

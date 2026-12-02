@@ -1,6 +1,8 @@
 import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
+import { createRequire } from 'module';
+import { buildSync } from 'esbuild';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -32,7 +34,7 @@ if (fs.existsSync(publicRedirectsPath)) {
   }
 }
 
-// 3. Verify dist contains valid binary favicon assets for Google Search & SEO
+// 3. Verify dist contains valid binary favicon assets & pre-render route HTML + sitemap
 const distDir = path.join(projectRoot, 'dist');
 if (fs.existsSync(distDir)) {
   const requiredIcons = [
@@ -47,19 +49,24 @@ if (fs.existsSync(distDir)) {
     'sitemap.xml',
     'manifest.webmanifest',
     'ads.txt',
-    'sw.js'
+    'sw.js',
   ];
 
   const isValidBinaryIcon = (filePath, fileName) => {
     try {
       const buf = fs.readFileSync(filePath);
       if (fileName.endsWith('.png')) {
-        // PNG signature: 89 50 4E 47 0D 0A 1A 0A
         return buf.length > 8 && buf[0] === 0x89 && buf[1] === 0x50 && buf[2] === 0x4e && buf[3] === 0x47;
       }
       if (fileName.endsWith('.ico')) {
-        // ICO header: 00 00 01 00 and no UTF-8 replacement character EF BF BD
-        return buf.length > 6 && buf[0] === 0x00 && buf[1] === 0x00 && buf[2] === 0x01 && buf[3] === 0x00 && !buf.includes(Buffer.from([0xef, 0xbf, 0xbd]));
+        return (
+          buf.length > 6 &&
+          buf[0] === 0x00 &&
+          buf[1] === 0x00 &&
+          buf[2] === 0x01 &&
+          buf[3] === 0x00 &&
+          !buf.includes(Buffer.from([0xef, 0xbf, 0xbd]))
+        );
       }
       return buf.length > 0;
     } catch {
@@ -72,7 +79,6 @@ if (fs.existsSync(distDir)) {
   for (const file of requiredIcons) {
     const p = path.join(distDir, file);
     if (!fs.existsSync(p)) {
-      // copy from public if missing
       const srcP = path.join(publicDir, file);
       if (fs.existsSync(srcP)) {
         fs.copyFileSync(srcP, p);
@@ -88,9 +94,65 @@ if (fs.existsSync(distDir)) {
       corrupted++;
     }
   }
+
   if (missing === 0 && corrupted === 0) {
     console.log('🎯 All SEO & Favicon assets verified as valid binaries in dist/');
   } else if (corrupted > 0) {
     process.exitCode = 1;
+  }
+
+  // 4. Pre-render unique semantic HTML pages & fresh sitemap.xml into dist/ for static hosts and crawlers
+  const distIndexPath = path.join(distDir, 'index.html');
+  if (fs.existsSync(distIndexPath)) {
+    const tmpSsrBundle = path.join(distDir, '.ssr-tmp.cjs');
+    const tmpSitemapBundle = path.join(distDir, '.sitemap-tmp.cjs');
+    try {
+      buildSync({
+        entryPoints: [path.join(projectRoot, 'src', 'utils', 'ssrHtml.ts')],
+        bundle: true,
+        platform: 'node',
+        format: 'cjs',
+        outfile: tmpSsrBundle,
+      });
+      buildSync({
+        entryPoints: [path.join(projectRoot, 'src', 'utils', 'sitemapGenerator.ts')],
+        bundle: true,
+        platform: 'node',
+        format: 'cjs',
+        outfile: tmpSitemapBundle,
+      });
+
+      const require = createRequire(import.meta.url);
+      const { renderRouteHtml, getPrerenderRoutes } = require(tmpSsrBundle);
+      const { generateSitemapXml } = require(tmpSitemapBundle);
+
+      const baseTemplate = fs.readFileSync(distIndexPath, 'utf-8');
+      const routes = getPrerenderRoutes();
+
+      let renderedCount = 0;
+      for (const route of routes) {
+        const { html } = renderRouteHtml(baseTemplate, route, 'https://pdfeditfy.com');
+        if (route === '/') {
+          fs.writeFileSync(distIndexPath, html, 'utf-8');
+        } else {
+          const targetDir = path.join(distDir, route.replace(/^\//, ''));
+          fs.mkdirSync(targetDir, { recursive: true });
+          fs.writeFileSync(path.join(targetDir, 'index.html'), html, 'utf-8');
+        }
+        renderedCount++;
+      }
+
+      const sitemapXml = generateSitemapXml('https://pdfeditfy.com');
+      fs.writeFileSync(path.join(distDir, 'sitemap.xml'), sitemapXml, 'utf-8');
+      fs.writeFileSync(path.join(publicDir, 'sitemap.xml'), sitemapXml, 'utf-8');
+
+      console.log(`✅ Pre-rendered ${renderedCount} unique crawlable HTML pages and synced sitemap.xml.`);
+    } catch (err) {
+      console.error('⚠️ Pre-rendering error:', err);
+      process.exitCode = 1;
+    } finally {
+      if (fs.existsSync(tmpSsrBundle)) fs.unlinkSync(tmpSsrBundle);
+      if (fs.existsSync(tmpSitemapBundle)) fs.unlinkSync(tmpSitemapBundle);
+    }
   }
 }

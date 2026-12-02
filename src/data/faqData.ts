@@ -4,43 +4,99 @@ export const FAQ_ITEMS: FAQItem[] = [
   {
     id: 'f1',
     category: 'General',
-    question: 'Do I need to register or create an account to use pdfeditfy.com?',
-    answer: 'No! pdfeditfy.com is completely free and requires zero account creation, sign-up, or email registration. You can start editing, converting, or compressing files immediately after opening the site.'
+    question: 'Do I need to register or create an account to use PDF Editfy?',
+    answer:
+      'No. PDF Editfy is completely free and requires zero account creation, email verification, or credit card details. Every PDF, Office, OCR, billing, and image utility opens directly in your browser.',
   },
   {
     id: 'f2',
     category: 'Privacy & Security',
-    question: 'Are my uploaded files stored permanently on your servers?',
-    answer: 'No. Your privacy and data security are our highest priorities. Most tools perform operations locally inside your web browser. Any files processed temporarily through server endpoints are automatically deleted within 15 minutes.'
+    question: 'Are my PDFs, Office documents, or photos stored on external servers?',
+    answer:
+      'No. Core tools including PDF editing, merging, splitting, compression, OCR reading, photo restoration, and GST invoice generation execute locally inside your browser memory using WebAssembly and HTML5 Canvas. When using the optional public Short Image URL sharing option, only the specifically shared image link is temporarily cached and expires automatically.',
   },
   {
     id: 'f3',
     category: 'File Limits',
-    question: 'What is the maximum file size limit for uploads?',
-    answer: 'pdfeditfy.com supports single and batch uploads up to 100MB per file, ensuring smooth performance for large presentations, high-resolution PDFs, and multidocument batches.'
+    question: 'What is the maximum file size limit for processing?',
+    answer:
+      'PDF Editfy supports files up to 100 MB per document across PDF, Word, Excel, and image workflows. Because local browser RAM handles rendering, very large 200+ page image-heavy PDFs may run faster on desktop browsers than low-memory mobile devices.',
   },
   {
     id: 'f4',
     category: 'Compatibility',
-    question: 'Does pdfeditfy.com work on mobile phones and tablets?',
-    answer: 'Yes! pdfeditfy.com is fully responsive and optimized for touch screens across smartphones (iOS & Android), tablets, laptops, and desktop computers.'
+    question: 'Which devices and web browsers are supported?',
+    answer:
+      'PDF Editfy runs smoothly on Google Chrome, Apple Safari, Mozilla Firefox, Microsoft Edge, Android smartphones, iPhones, iPads, Chromebooks, macOS, and Windows without installing desktop software or browser extensions.',
   },
   {
     id: 'f5',
     category: 'PDF Tools',
-    question: 'Can I add handwritten or drawn signatures to PDF documents?',
-    answer: 'Yes! Our Edit PDF tool includes a live signature pad where you can draw your signature with your mouse or finger, upload a signature graphic, or type stylized signature text, then place it anywhere on your PDF.'
+    question: 'How much can Compress PDF shrink my file without making text blurry?',
+    answer:
+      'Depending on whether your PDF contains scanned photos or native vector text, compression typically saves 40% to 85% of total file weight. Recommended mode gently optimizes embedded photos while keeping text legible; Extreme mode targets strict sub-500KB or sub-1MB portal caps.',
   },
   {
     id: 'f6',
-    category: 'Batch Tools',
-    question: 'How does batch conversion and download work?',
-    answer: 'You can upload multiple files simultaneously. Our converter processes each file item in parallel with progress bars and allows you to download converted files individually or together in a single ZIP archive.'
+    category: 'PDF Tools',
+    question: 'Can I sign PDF contracts or whiteout mistakes directly in the editor?',
+    answer:
+      'Yes. The Edit PDF workspace includes a signature pad where you can draw your signature with a mouse or finger, type stylized text, or upload a transparent PNG signature, alongside text boxes, highlights, shapes, and whiteout patches.',
   },
   {
     id: 'f7',
-    category: 'AdSense & Ads',
-    question: 'Why are there unobtrusive advertisement slots on the website?',
-    answer: 'Advertisements allow us to keep 100% of our file conversion and editing tools free for everyone without paywalls or mandatory subscriptions, while complying with Google AdSense quality and layout policies.'
-  }
+    category: 'Conversions & OCR',
+    question: 'Why cannot I highlight text in a scanned PDF before converting to Word?',
+    answer:
+      'Scanned PDFs store each page as a flat camera or scanner image rather than selectable character data. Run scanned pages through the OCR Image & PDF Text Reader first—or enable OCR scanning—to turn pixel letters back into editable text.',
+  },
+  {
+    id: 'f8',
+    category: 'Conversions & OCR',
+    question: 'Does PDF to Excel keep rows and numeric columns separated cleanly?',
+    answer:
+      'Yes. The extractor inspects vertical column alignment and horizontal line baselines so dates, descriptions, quantities, and totals map into distinct Excel (.xlsx) or UTF-8 CSV cells rather than collapsing into a single column.',
+  },
+  {
+    id: 'f9',
+    category: 'Images & Billing',
+    question: 'Can the Image Enhancer clarify blurry document text and old faded photos?',
+    answer:
+      'Yes. Choose the Unblur Photo or Clarify Blurry Text preset for out-of-focus camera shots and receipts, or select Restore Old Photo to clean surface dust specks, fix faded shadows, and neutralize yellowed aging casts with a live Before/After slider.',
+  },
+  {
+    id: 'f10',
+    category: 'Images & Billing',
+    question: 'Does the GST Invoice Generator calculate CGST & SGST automatically?',
+    answer:
+      'Yes. Add line items with HSN/SAC codes, quantity, unit (Pc, Box, Kg, Hrs), rate, and tax percentages—the invoice builder computes taxable amounts, CGST, SGST, round-off, grand total, and Amount in Words, then exports a clean A4 PDF.',
+  },
+  {
+    id: 'f11',
+    category: 'Images & Billing',
+    question: 'What sizes do I need so my website favicon appears in Google Search?',
+    answer:
+      'Google Search requires a square favicon whose dimensions are a multiple of 48px (such as 48×48, 96×96, 144×144, or 192×192 PNG), accessible to Googlebot-Image without robots.txt blocks. Our Favicon Generator exports all required sizes plus a multi-size .ico and Web App Manifest.',
+  },
+  {
+    id: 'f12',
+    category: 'General',
+    question: 'How does batch conversion and ZIP packaging work?',
+    answer:
+      'In batch-capable tools like Universal Converter, Merge PDF, and Image Converter, you can select or drag multiple files at once. Progress indicators track each item locally and package completed files into a single convenient ZIP download.',
+  },
+  {
+    id: 'f13',
+    category: 'Privacy & Security',
+    question: 'What happens if I forget the password I set with Lock PDF?',
+    answer:
+      'Because PDF Editfy does not store your documents or passwords on any server, forgotten passwords cannot be recovered by our support team. Always record your encryption password safely before deleting unencrypted drafts.',
+  },
+  {
+    id: 'f14',
+    category: 'General',
+    question: 'How does PDF Editfy remain completely free without paywalls?',
+    answer:
+      'Because core processing executes inside your browser rather than on expensive GPU cloud clusters, hosting costs stay lean and are supported by policy-compliant advertising.',
+  },
 ];

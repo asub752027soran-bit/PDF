@@ -3,6 +3,7 @@ import path from 'path';
 import fs from 'fs';
 import os from 'os';
 import { generateSitemapXml } from './src/utils/sitemapGenerator';
+import { renderRouteHtml } from './src/utils/ssrHtml';
 
 const app = express();
 const PORT = 3000;
@@ -407,13 +408,24 @@ app.get('/sitemap.xml', (req, res) => {
 async function startServer() {
   const isProduction = process.env.NODE_ENV === 'production';
 
+  const resolveDomain = (req: express.Request) => {
+    if (process.env.APP_URL) return process.env.APP_URL.replace(/\/$/, '');
+    const host = req.headers.host || 'pdfeditfy.com';
+    const proto =
+      (req.headers['x-forwarded-proto'] as string) ||
+      (host.includes('localhost') || host.includes('127.0.0.1') ? 'http' : 'https');
+    return `${proto}://${host}`;
+  };
+
   if (isProduction) {
     const distPath = path.join(process.cwd(), 'dist');
     app.use(express.static(distPath));
-    app.get('*', (_req, res) => {
+    app.get('*', (req, res) => {
       const indexPath = path.join(distPath, 'index.html');
       if (fs.existsSync(indexPath)) {
-        res.sendFile(indexPath);
+        const template = fs.readFileSync(indexPath, 'utf-8');
+        const { html, status } = renderRouteHtml(template, req.path, resolveDomain(req));
+        res.status(status).setHeader('Content-Type', 'text/html; charset=utf-8').send(html);
       } else {
         res.status(404).send('Build index.html not found. Please run "npm run build" first.');
       }
@@ -423,17 +435,41 @@ async function startServer() {
       const { createServer: createViteServer } = await import('vite');
       const vite = await createViteServer({
         server: { middlewareMode: true },
-        appType: 'spa',
+        appType: 'custom',
       });
+
       app.use(vite.middlewares);
+
+      app.get('*', async (req, res, next) => {
+        if (
+          req.path.includes('.') ||
+          req.path.startsWith('/@') ||
+          req.path.startsWith('/api/') ||
+          req.path.startsWith('/src/') ||
+          req.path.startsWith('/node_modules/')
+        ) {
+          return next();
+        }
+        try {
+          const indexHtmlPath = path.join(process.cwd(), 'index.html');
+          let template = fs.readFileSync(indexHtmlPath, 'utf-8');
+          template = await vite.transformIndexHtml(req.originalUrl, template);
+          const { html, status } = renderRouteHtml(template, req.path, resolveDomain(req));
+          res.status(status).setHeader('Content-Type', 'text/html; charset=utf-8').send(html);
+        } catch (err) {
+          next(err);
+        }
+      });
     } catch (err) {
       console.warn('Vite dev server initialization failed, falling back to static files:', err);
       const distPath = path.join(process.cwd(), 'dist');
       app.use(express.static(distPath));
-      app.get('*', (_req, res) => {
+      app.get('*', (req, res) => {
         const indexPath = path.join(distPath, 'index.html');
         if (fs.existsSync(indexPath)) {
-          res.sendFile(indexPath);
+          const template = fs.readFileSync(indexPath, 'utf-8');
+          const { html, status } = renderRouteHtml(template, req.path, resolveDomain(req));
+          res.status(status).setHeader('Content-Type', 'text/html; charset=utf-8').send(html);
         } else {
           res.status(404).send('Build index.html not found');
         }

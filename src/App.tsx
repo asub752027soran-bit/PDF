@@ -47,6 +47,8 @@ const ToolLoadingFallback = () => (
 // Data & Helpers
 import { TOOLS } from './data/toolsData';
 import { TOOL_SEO_DETAILS } from './data/toolSeoData';
+import { BLOG_POSTS } from './data/blogData';
+import { FAQ_ITEMS } from './data/faqData';
 import { CategoryType, AdminConfig } from './types';
 import { LanguageCode } from './data/translations';
 import { useLanguage } from './lib/LanguageContext';
@@ -306,6 +308,25 @@ export default function App() {
         });
       }
     } else if (activePage) {
+      if (activePage === 'blog' && activeBlogSlug) {
+        const post = BLOG_POSTS.find((p) => p.slug === activeBlogSlug);
+        if (post) {
+          updateSEOMeta({
+            title: `${post.title} – PDF Editfy`,
+            description: post.summary,
+            canonicalUrl: `https://pdfeditfy.com/blog/${post.slug}`,
+            ogType: 'article',
+            breadcrumbs: [
+              { name: 'Home', url: 'https://pdfeditfy.com/' },
+              { name: 'Knowledge Hub', url: 'https://pdfeditfy.com/blog' },
+              { name: post.title, url: `https://pdfeditfy.com/blog/${post.slug}` },
+            ],
+            gscVerificationCode: adminConfig.gscVerificationCode,
+          });
+          return;
+        }
+      }
+
       const pageTitles: Record<string, { title: string; desc: string }> = {
         about: {
           title: 'About Us – PDF Editfy',
@@ -351,6 +372,7 @@ export default function App() {
         description: pageMeta.desc,
         canonicalUrl: activePage === 'admin' ? undefined : `https://pdfeditfy.com/${activePage}`,
         noindex: activePage === 'admin',
+        faqs: activePage === 'faq' ? FAQ_ITEMS : undefined,
         breadcrumbs: [
           { name: 'Home', url: 'https://pdfeditfy.com/' },
           { name: pageMeta.title.replace(' – PDF Editfy', ''), url: `https://pdfeditfy.com/${activePage}` },
@@ -368,7 +390,7 @@ export default function App() {
         gscVerificationCode: adminConfig.gscVerificationCode,
       });
     }
-  }, [activeToolId, activePage, isNotFound, adminConfig]);
+  }, [activeToolId, activePage, activeBlogSlug, isNotFound, adminConfig]);
 
   // Update admin config helper
   const handleUpdateAdminConfig = (newConfig: AdminConfig) => {
@@ -725,6 +747,7 @@ export default function App() {
         currentLanguage={currentLanguage}
         onSelectLanguage={handleSelectLanguage}
         onOpenQuickSearch={() => setIsSearchOpen(true)}
+        onOpenPage={handleOpenPage}
       />
 
       {/* Maintenance Mode Overlay Notice */}
@@ -893,6 +916,7 @@ export default function App() {
                   onBack={handleGoHome}
                   onSelectTool={handleSelectTool}
                   initialSlug={activeBlogSlug}
+                  onSelectPost={setActiveBlogSlug}
                 />
               )}
               {activePage === 'faq' && <FAQPage onBack={handleGoHome} />}

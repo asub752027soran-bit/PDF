@@ -102,46 +102,29 @@ export const Footer: React.FC<FooterProps> = ({
               {t('popularToolsTitle')}
             </h4>
             <ul className="space-y-2 text-xs">
-              <li>
-                <button onClick={() => onSelectTool('edit-pdf')} className="hover:text-indigo-400 transition-colors">
-                  {getToolName('edit-pdf', 'Edit PDF')}
-                </button>
-              </li>
-              <li>
-                <button onClick={() => onSelectTool('merge-pdf')} className="hover:text-indigo-400 transition-colors">
-                  {getToolName('merge-pdf', 'Merge PDF')}
-                </button>
-              </li>
-              <li>
-                <button onClick={() => onSelectTool('compress-pdf')} className="hover:text-indigo-400 transition-colors">
-                  {getToolName('compress-pdf', 'Compress PDF')}
-                </button>
-              </li>
-              <li>
-                <button onClick={() => onSelectTool('pdf-to-word')} className="hover:text-indigo-400 transition-colors">
-                  {getToolName('pdf-to-word', 'PDF to Word')}
-                </button>
-              </li>
-              <li>
-                <button onClick={() => onSelectTool('image-converter')} className="hover:text-indigo-400 transition-colors">
-                  {getToolName('image-converter', 'Image Converter')}
-                </button>
-              </li>
-              <li>
-                <button onClick={() => onSelectTool('image-enhancer')} className="hover:text-indigo-400 transition-colors">
-                  {getToolName('image-enhancer', 'Image Enhancer & Restorer')}
-                </button>
-              </li>
-              <li>
-                <button onClick={() => onSelectTool('ocr-reader')} className="hover:text-indigo-400 transition-colors">
-                  {getToolName('ocr-reader', 'OCR Text Extractor')}
-                </button>
-              </li>
-              <li>
-                <button onClick={() => onSelectTool('gst-invoice-generator')} className="hover:text-indigo-400 transition-colors">
-                  {getToolName('gst-invoice-generator', 'GST Invoice Generator')}
-                </button>
-              </li>
+              {[
+                { id: 'edit-pdf', label: getToolName('edit-pdf', 'Edit PDF') },
+                { id: 'merge-pdf', label: getToolName('merge-pdf', 'Merge PDF') },
+                { id: 'compress-pdf', label: getToolName('compress-pdf', 'Compress PDF') },
+                { id: 'pdf-to-word', label: getToolName('pdf-to-word', 'PDF to Word') },
+                { id: 'image-converter', label: getToolName('image-converter', 'Image Converter') },
+                { id: 'image-enhancer', label: getToolName('image-enhancer', 'Image Enhancer & Restorer') },
+                { id: 'ocr-reader', label: getToolName('ocr-reader', 'OCR Text Extractor') },
+                { id: 'gst-invoice-generator', label: getToolName('gst-invoice-generator', 'GST Invoice Generator') },
+              ].map((item) => (
+                <li key={item.id}>
+                  <a
+                    href={`/tool/${item.id}`}
+                    onClick={(e) => {
+                      e.preventDefault();
+                      onSelectTool(item.id);
+                    }}
+                    className="hover:text-indigo-400 transition-colors"
+                  >
+                    {item.label}
+                  </a>
+                </li>
+              ))}
             </ul>
           </div>
 
@@ -191,39 +174,39 @@ export const Footer: React.FC<FooterProps> = ({
             </h4>
             <ul className="space-y-2 text-xs">
               <li>
-                <button onClick={() => onOpenPage('about')} className="hover:text-indigo-400 transition-colors flex items-center gap-1.5">
+                <a href="/about" onClick={(e) => { e.preventDefault(); onOpenPage('about'); }} className="hover:text-indigo-400 transition-colors flex items-center gap-1.5">
                   <FileText className="w-3 h-3 text-slate-500" /> {t('aboutUs')}
-                </button>
+                </a>
               </li>
               <li>
-                <button onClick={() => onOpenPage('privacy')} className="hover:text-indigo-400 transition-colors flex items-center gap-1.5">
+                <a href="/privacy" onClick={(e) => { e.preventDefault(); onOpenPage('privacy'); }} className="hover:text-indigo-400 transition-colors flex items-center gap-1.5">
                   <ShieldAlert className="w-3 h-3 text-slate-500" /> {t('privacyPolicy')}
-                </button>
+                </a>
               </li>
               <li>
-                <button onClick={() => onOpenPage('terms')} className="hover:text-indigo-400 transition-colors flex items-center gap-1.5">
+                <a href="/terms" onClick={(e) => { e.preventDefault(); onOpenPage('terms'); }} className="hover:text-indigo-400 transition-colors flex items-center gap-1.5">
                   <FileText className="w-3 h-3 text-slate-500" /> {t('termsConditions')}
-                </button>
+                </a>
               </li>
               <li>
-                <button onClick={() => onOpenPage('disclaimer')} className="hover:text-indigo-400 transition-colors flex items-center gap-1.5">
+                <a href="/disclaimer" onClick={(e) => { e.preventDefault(); onOpenPage('disclaimer'); }} className="hover:text-indigo-400 transition-colors flex items-center gap-1.5">
                   <ShieldCheck className="w-3 h-3 text-slate-500" /> {t('disclaimer')}
-                </button>
+                </a>
               </li>
               <li>
-                <button onClick={() => onOpenPage('faq')} className="hover:text-indigo-400 transition-colors flex items-center gap-1.5">
+                <a href="/faq" onClick={(e) => { e.preventDefault(); onOpenPage('faq'); }} className="hover:text-indigo-400 transition-colors flex items-center gap-1.5">
                   <HelpCircle className="w-3 h-3 text-slate-500" /> {t('faqHelp')}
-                </button>
+                </a>
               </li>
               <li>
-                <button onClick={() => onOpenPage('blog')} className="hover:text-indigo-400 transition-colors flex items-center gap-1.5">
+                <a href="/blog" onClick={(e) => { e.preventDefault(); onOpenPage('blog'); }} className="hover:text-indigo-400 transition-colors flex items-center gap-1.5">
                   <BookOpen className="w-3 h-3 text-slate-500" /> {t('blogKnowledge')}
-                </button>
+                </a>
               </li>
               <li>
-                <button onClick={() => onOpenPage('contact')} className="hover:text-indigo-400 transition-colors flex items-center gap-1.5">
+                <a href="/contact" onClick={(e) => { e.preventDefault(); onOpenPage('contact'); }} className="hover:text-indigo-400 transition-colors flex items-center gap-1.5">
                   <Mail className="w-3 h-3 text-slate-500" /> {t('contactSupport')}
-                </button>
+                </a>
               </li>
             </ul>
           </div>

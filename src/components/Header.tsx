@@ -32,6 +32,7 @@ interface HeaderProps {
   currentLanguage?: LanguageCode;
   onSelectLanguage?: (lang: LanguageCode) => void;
   onOpenQuickSearch?: () => void;
+  onOpenPage?: (pageName: string) => void;
 }
 
 export const Header: React.FC<HeaderProps> = ({
@@ -48,6 +49,7 @@ export const Header: React.FC<HeaderProps> = ({
   currentLanguage: propCurrentLanguage,
   onSelectLanguage,
   onOpenQuickSearch,
+  onOpenPage,
 }) => {
   const [showRecentDropdown, setShowRecentDropdown] = useState(false);
   const [isCopied, setIsCopied] = useState(false);
@@ -173,40 +175,78 @@ export const Header: React.FC<HeaderProps> = ({
             <Search className="w-4 h-4" />
           </button>
         )}
-        <button
-          onClick={() => {
+        <a
+          href="/"
+          onClick={(e) => {
+            e.preventDefault();
             onSelectCategory('All');
             onGoHome();
           }}
           className="text-slate-600 dark:text-slate-300 hover:text-blue-600 dark:hover:text-blue-400 transition-colors hidden md:block"
         >
           {t('allTools')}
-        </button>
+        </a>
 
-        <button
-          onClick={() => onSelectTool('compress-pdf')}
-          className="text-slate-600 dark:text-slate-300 hover:text-blue-600 dark:hover:text-blue-400 transition-colors hidden md:block"
+        <a
+          href="/tool/compress-pdf"
+          onClick={(e) => {
+            e.preventDefault();
+            onSelectTool('compress-pdf');
+          }}
+          className="text-slate-600 dark:text-slate-300 hover:text-blue-600 dark:hover:text-blue-400 transition-colors hidden lg:block"
         >
           {t('compress')}
-        </button>
+        </a>
 
-        <button
-          onClick={() => onSelectTool('universal-converter')}
-          className="text-slate-600 dark:text-slate-300 hover:text-blue-600 dark:hover:text-blue-400 transition-colors hidden md:block whitespace-nowrap shrink-0 cursor-pointer"
-        >
-          {t('convert')}
-        </button>
-
-        <button
-          onClick={() => onSelectTool('gst-invoice-generator')}
-          className={`transition-colors whitespace-nowrap shrink-0 cursor-pointer hidden sm:block ${
+        <a
+          href="/tool/gst-invoice-generator"
+          onClick={(e) => {
+            e.preventDefault();
+            onSelectTool('gst-invoice-generator');
+          }}
+          className={`transition-colors whitespace-nowrap shrink-0 cursor-pointer hidden lg:block ${
             activeToolId === 'gst-invoice-generator'
               ? 'text-blue-600 dark:text-blue-400 font-bold underline underline-offset-4'
               : 'text-slate-600 dark:text-slate-300 hover:text-blue-600 dark:hover:text-blue-400'
           }`}
         >
           GST Invoice
-        </button>
+        </a>
+
+        {onOpenPage && (
+          <>
+            <a
+              href="/blog"
+              onClick={(e) => {
+                e.preventDefault();
+                onOpenPage('blog');
+              }}
+              className="text-slate-600 dark:text-slate-300 hover:text-blue-600 dark:hover:text-blue-400 transition-colors hidden md:block whitespace-nowrap"
+            >
+              Guides
+            </a>
+            <a
+              href="/faq"
+              onClick={(e) => {
+                e.preventDefault();
+                onOpenPage('faq');
+              }}
+              className="text-slate-600 dark:text-slate-300 hover:text-blue-600 dark:hover:text-blue-400 transition-colors hidden xl:block whitespace-nowrap"
+            >
+              FAQ
+            </a>
+            <a
+              href="/about"
+              onClick={(e) => {
+                e.preventDefault();
+                onOpenPage('about');
+              }}
+              className="text-slate-600 dark:text-slate-300 hover:text-blue-600 dark:hover:text-blue-400 transition-colors hidden xl:block whitespace-nowrap"
+            >
+              About
+            </a>
+          </>
+        )}
 
         {/* Recently Used Dropdown */}
         {recentTools.length > 0 && (

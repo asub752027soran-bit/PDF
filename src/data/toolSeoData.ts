@@ -192,7 +192,7 @@ export const TOOL_SEO_DETAILS: Record<string, ToolSeoDetail> = {
   'lock-pdf': {
     h1: 'Password Protect & Encrypt PDF',
     shortIntro: 'Secure your sensitive PDF files with standard password encryption to prevent unauthorized viewing.',
-    fullDescription: 'Protect confidential financial statements, legal agreements, and private documents by adding password encryption to your PDF files with PDF Editfy.',
+    fullDescription: 'Protect confidential financial statements, legal agreements, tax returns, and private ID scans by adding password encryption to your PDF files with PDF Editfy. Encryption runs directly inside your browser sandbox so neither the unencrypted source document nor your password is sent to remote storage. Encrypted files open reliably in Adobe Acrobat, Chrome, Safari, Firefox, and mobile PDF readers.',
     howToSteps: [
       { title: 'Select PDF', description: 'Upload the PDF document you want to secure.' },
       { title: 'Enter Password', description: 'Type a strong password and confirm it.' },
@@ -208,7 +208,9 @@ export const TOOL_SEO_DETAILS: Record<string, ToolSeoDetail> = {
     supportedInput: 'PDF file (.pdf)',
     supportedOutput: 'Password-encrypted PDF (.pdf)',
     faqs: [
-      { question: 'What happens if I forget my password?', answer: 'Because PDF Editfy prioritizes user privacy, passwords are never stored on our servers. Make sure to keep a record of the password you set.' }
+      { question: 'What happens if I forget my password?', answer: 'Because PDF Editfy prioritizes user privacy, passwords are never stored on our servers. Make sure to keep a record of the password you set.' },
+      { question: 'Will password-protected PDFs open on iPhone, Android, and desktop browsers?', answer: 'Yes. Standard PDF open passwords are supported natively across iOS Files, Android viewers, macOS Preview, Windows Edge, Chrome, and Adobe Reader.' },
+      { question: 'What makes a strong PDF encryption password?', answer: 'Use at least 12 characters combining uppercase letters, lowercase letters, numbers, and symbols, and share the passphrase via a separate channel from the email attachment.' }
     ],
     relatedToolIds: ['unlock-pdf', 'watermark-pdf', 'edit-pdf'],
     canonicalSlug: 'lock-pdf',
@@ -218,7 +220,7 @@ export const TOOL_SEO_DETAILS: Record<string, ToolSeoDetail> = {
   'unlock-pdf': {
     h1: 'Unlock PDF - Remove Password Security',
     shortIntro: 'Remove password restrictions from secured PDF documents when you know the password.',
-    fullDescription: 'Unlock encrypted PDF files to easily view, edit, print, and copy content without having to re-enter the password every time you open the document.',
+    fullDescription: 'Unlock encrypted PDF bank statements, salary slips, and archived reports so you can view, print, merge, or annotate pages without re-entering a passphrase every time. Once you authorize decryption with your document password inside your local browser memory, PDF Editfy writes a clean, unrestricted PDF ready for archiving or merging.',
     howToSteps: [
       { title: 'Upload Locked PDF', description: 'Select the password-protected PDF document.' },
       { title: 'Provide Password', description: 'Enter the valid document password to authorize decryption.' },
@@ -228,12 +230,15 @@ export const TOOL_SEO_DETAILS: Record<string, ToolSeoDetail> = {
     features: [
       'Fast Security Stripping',
       'Instant Download Without Restrictions',
-      'Maintains Full Document Formatting and Images'
+      'Maintains Full Document Formatting and Images',
+      '100% Local Browser Decryption'
     ],
     supportedInput: 'Encrypted PDF document (.pdf)',
     supportedOutput: 'Decrypted PDF document (.pdf)',
     faqs: [
-      { question: 'Can I unlock a PDF without knowing the password?', answer: 'For security and compliance reasons, you must provide the authorized password to decrypt and remove protection from the file.' }
+      { question: 'Can I unlock a PDF without knowing the password?', answer: 'For security and compliance reasons, you must provide the authorized password to decrypt and remove open protection from the file.' },
+      { question: 'Does unlocking a PDF change fonts, tables, or page quality?', answer: 'No. Removing security permissions keeps existing vector typography, form fields, and image resolutions completely intact.' },
+      { question: 'Can I merge an unlocked PDF with other documents afterwards?', answer: 'Yes! Once downloaded, the unlocked PDF can be merged, split, compressed, or edited freely using any PDF Editfy tool.' }
     ],
     relatedToolIds: ['lock-pdf', 'edit-pdf', 'compress-pdf'],
     canonicalSlug: 'unlock-pdf',
@@ -270,7 +275,7 @@ export const TOOL_SEO_DETAILS: Record<string, ToolSeoDetail> = {
   'word-to-pdf': {
     h1: 'Convert Word to PDF Online Free',
     shortIntro: 'Turn Microsoft Word (.docx, .doc, .rtf, .odt) documents into standard, professional PDF files.',
-    fullDescription: 'Convert Microsoft Word files into universally readable, printable PDF documents. Maintain typography, margins, alignments, headers, and images across all devices.',
+    fullDescription: 'Convert Microsoft Word files into universally readable, print-ready PDF documents without installing desktop office software. PDF Editfy preserves headings, paragraph spacing, bullet lists, tables, and visual structure so resumes, proposals, and agreements display identically on Windows, macOS, Android, and iOS devices.',
     howToSteps: [
       { title: 'Upload Word Document', description: 'Select or drop your .docx or .doc file into the converter.' },
       { title: 'Review Settings', description: 'Verify document layout and page orientation options.' },
@@ -286,7 +291,9 @@ export const TOOL_SEO_DETAILS: Record<string, ToolSeoDetail> = {
     supportedInput: 'Microsoft Word files (.docx, .doc, .rtf, .odt)',
     supportedOutput: 'Standard PDF document (.pdf)',
     faqs: [
-      { question: 'Can I convert DOC and DOCX files without Microsoft Word installed?', answer: 'Yes! PDF Editfy converts Word documents online in your browser without requiring Microsoft Office.' }
+      { question: 'Can I convert DOC and DOCX files without Microsoft Word installed?', answer: 'Yes! PDF Editfy converts Word documents online in your browser without requiring Microsoft Office.' },
+      { question: 'Why should I convert a Word resume or contract to PDF before emailing?', answer: 'PDF locks typography, line breaks, and margins so your layout will never shift when opened on a recruiter or client computer with different fonts.' },
+      { question: 'Are watermarks added to exported PDFs?', answer: 'Never. All converted Word-to-PDF files export completely clean and ready for sharing or printing.' }
     ],
     relatedToolIds: ['pdf-to-word', 'edit-word', 'edit-pdf', 'compress-pdf'],
     canonicalSlug: 'word-to-pdf',
@@ -296,7 +303,7 @@ export const TOOL_SEO_DETAILS: Record<string, ToolSeoDetail> = {
   'pdf-to-excel': {
     h1: 'Convert PDF to Excel Spreadsheet (XLSX)',
     shortIntro: 'Extract tables and financial figures from PDF documents into editable Microsoft Excel spreadsheets.',
-    fullDescription: 'Extract structured tables, numbers, and data rows from PDF reports, bank statements, and invoices into clean Microsoft Excel (.xlsx) or CSV spreadsheets.',
+    fullDescription: 'Extract structured tables, numeric columns, and line-item data from PDF bank statements, invoices, price catalogs, and audit reports into clean Microsoft Excel (.xlsx) or CSV spreadsheets. By analyzing horizontal line alignment and column spacing, PDF Editfy separates numbers and dates cleanly into individual cells so you can immediately sum totals or filter rows.',
     howToSteps: [
       { title: 'Upload PDF File', description: 'Drop your PDF containing data tables into the tool.' },
       { title: 'Extract Table Data', description: 'Select output format (Microsoft Excel XLSX or CSV).' },
@@ -312,7 +319,9 @@ export const TOOL_SEO_DETAILS: Record<string, ToolSeoDetail> = {
     supportedInput: 'PDF documents (.pdf)',
     supportedOutput: 'Microsoft Excel spreadsheet (.xlsx) or CSV (.csv)',
     faqs: [
-      { question: 'Can I convert scanned bank statements into Excel?', answer: 'Yes. If your document is a scanned image, our built-in OCR capability helps detect numbers and text cleanly into spreadsheet cells.' }
+      { question: 'Can I convert scanned bank statements into Excel?', answer: 'Yes. If your document is a scanned image, our built-in OCR capability helps detect numbers and text cleanly into spreadsheet cells.' },
+      { question: 'Should I download XLSX or CSV?', answer: 'Choose XLSX for formatted Microsoft Excel and Google Sheets workbooks, or CSV when importing records into accounting software and databases.' },
+      { question: 'Can I edit the extracted spreadsheet online?', answer: 'Yes! You can open the exported file right away in our Edit & View Excel Grid tool without installing Excel.' }
     ],
     relatedToolIds: ['excel-to-pdf', 'edit-excel', 'pdf-to-word', 'ocr-reader'],
     canonicalSlug: 'pdf-to-excel',
@@ -322,7 +331,7 @@ export const TOOL_SEO_DETAILS: Record<string, ToolSeoDetail> = {
   'excel-to-pdf': {
     h1: 'Convert Excel to PDF Online',
     shortIntro: 'Convert XLSX, XLS, and CSV spreadsheets into crisp, printable PDF documents.',
-    fullDescription: 'Transform Microsoft Excel workbooks and CSV spreadsheets into clean, professional PDF tables for sharing, presentation, and printing.',
+    fullDescription: 'Transform Microsoft Excel workbooks and CSV datasets into clean, non-editable PDF tables suitable for client billing, management reporting, and archiving. Converting spreadsheets to PDF prevents accidental formula edits and ensures wide financial columns fit cleanly on printable pages.',
     howToSteps: [
       { title: 'Upload Spreadsheet', description: 'Drop your .xlsx, .xls, or .csv spreadsheet file.' },
       { title: 'Adjust Page Fit', description: 'Choose orientation and table fitting settings.' },
@@ -338,7 +347,9 @@ export const TOOL_SEO_DETAILS: Record<string, ToolSeoDetail> = {
     supportedInput: 'Excel and CSV files (.xlsx, .xls, .csv)',
     supportedOutput: 'PDF document (.pdf)',
     faqs: [
-      { question: 'Will all sheets in my Excel workbook be included in the PDF?', answer: 'Yes. You can choose to convert active sheets or combine multiple sheets into a multi-page PDF.' }
+      { question: 'Will all sheets in my Excel workbook be included in the PDF?', answer: 'Yes. You can choose to convert active sheets or combine multiple sheets into a multi-page PDF.' },
+      { question: 'Does Excel to PDF preserve currency symbols and UTF-8 characters?', answer: 'Yes. Standard UTF-8 characters, percentages, and numeric cells render cleanly into table grids.' },
+      { question: 'Can I shrink the exported PDF file size afterwards?', answer: 'Yes. If your workbook spans dozens of pages, pass the exported PDF through Compress PDF for lightweight emailing.' }
     ],
     relatedToolIds: ['pdf-to-excel', 'edit-excel', 'csv-excel-converter', 'pdf-to-word'],
     canonicalSlug: 'excel-to-pdf',
@@ -348,7 +359,7 @@ export const TOOL_SEO_DETAILS: Record<string, ToolSeoDetail> = {
   'pdf-to-image': {
     h1: 'Convert PDF to JPG & PNG Images',
     shortIntro: 'Extract PDF pages as high-resolution JPG, PNG, or WEBP image files in seconds.',
-    fullDescription: 'Extract every page of a PDF document as crisp, high-resolution individual image files (JPG, PNG, or WEBP). Download individual image files or all pages in a single ZIP archive.',
+    fullDescription: 'Render every page of a PDF document into crisp, high-resolution image files (JPG, PNG, or WEBP) directly inside your browser. Whether you need crisp slide previews for social media, transparent-friendly PNG snapshots for presentations, or lightweight JPG images for web forms, you can download single pages or bundle an entire document into one ZIP archive.',
     howToSteps: [
       { title: 'Upload PDF Document', description: 'Select the PDF file you want to convert to images.' },
       { title: 'Choose Image Format & DPI', description: 'Select JPG, PNG, or WEBP and desired resolution (Standard or High Definition 300 DPI).' },
@@ -364,7 +375,9 @@ export const TOOL_SEO_DETAILS: Record<string, ToolSeoDetail> = {
     supportedInput: 'PDF documents (.pdf)',
     supportedOutput: 'JPG, PNG, WEBP images or ZIP archive',
     faqs: [
-      { question: 'Which format should I choose: JPG or PNG?', answer: 'Choose PNG for sharp text and crisp line graphics, or JPG for smaller file size photos and general documents.' }
+      { question: 'Which format should I choose: JPG or PNG?', answer: 'Choose PNG for sharp text, diagrams, and forms without compression halos, or JPG for smaller file sizes when pages contain full-bleed photos.' },
+      { question: 'Can I convert a multi-page PDF and download all images at once?', answer: 'Yes. Multi-page documents can be downloaded page by page or packaged into a single ZIP file with one click.' },
+      { question: 'Are PDF pages uploaded to external image servers?', answer: 'No. Page rasterization runs directly in your browser using HTML5 Canvas so private pages never leave your device.' }
     ],
     relatedToolIds: ['image-to-pdf', 'image-converter', 'image-compressor', 'edit-pdf'],
     canonicalSlug: 'pdf-to-image',
@@ -374,7 +387,7 @@ export const TOOL_SEO_DETAILS: Record<string, ToolSeoDetail> = {
   'image-to-pdf': {
     h1: 'Convert Images to PDF (JPG/PNG to PDF)',
     shortIntro: 'Combine multiple JPG, PNG, WEBP, or SVG photos into a single organized PDF file.',
-    fullDescription: 'Convert and combine image files into a single PDF document. Rearrange photos, adjust page margins, select page orientation (portrait/landscape), and generate a clean PDF in seconds.',
+    fullDescription: 'Convert and combine multiple camera photos, scanned receipts, certificates, and graphics into one unified, print-ready PDF document. Arrange thumbnail sequence freely, select portrait or landscape orientation, control page margins, and compile a compact PDF in seconds—ideal for university submissions, visa packets, and expense reports.',
     howToSteps: [
       { title: 'Upload Images', description: 'Select or drag multiple JPG, PNG, WEBP, or SVG photos.' },
       { title: 'Arrange Image Order', description: 'Drag image thumbnails to adjust sequence and set page margins.' },
@@ -390,7 +403,9 @@ export const TOOL_SEO_DETAILS: Record<string, ToolSeoDetail> = {
     supportedInput: 'JPG, PNG, WEBP, SVG, BMP, TIFF image files',
     supportedOutput: 'Compiled PDF document (.pdf)',
     faqs: [
-      { question: 'Can I combine multiple pictures into one PDF file?', answer: 'Yes! Upload multiple images at once, arrange their order, and PDF Editfy will combine them into a single multi-page PDF.' }
+      { question: 'Can I combine multiple pictures into one PDF file?', answer: 'Yes! Upload multiple images at once, arrange their order, and PDF Editfy will combine them into a single multi-page PDF.' },
+      { question: 'Can I adjust margins or page size before generating the PDF?', answer: 'Yes. You can choose page sizing, orientation, and border margins so photos print neatly on standard A4 or US Letter paper.' },
+      { question: 'What if the combined PDF is too large for an upload portal?', answer: 'Pass the exported PDF through Compress PDF to optimize embedded photo size down to your portal limit.' }
     ],
     relatedToolIds: ['pdf-to-image', 'image-converter', 'image-compressor', 'merge-pdf'],
     canonicalSlug: 'image-to-pdf',
@@ -400,7 +415,7 @@ export const TOOL_SEO_DETAILS: Record<string, ToolSeoDetail> = {
   'ppt-to-pdf': {
     h1: 'Convert PowerPoint (PPT/PPTX) to PDF',
     shortIntro: 'Convert Microsoft PowerPoint presentations into easy-to-share PDF slideshows.',
-    fullDescription: 'Turn PowerPoint (.pptx, .ppt) presentations into universally accessible PDF files that look identical on desktop, mobile, tablets, and projectors.',
+    fullDescription: 'Convert PowerPoint (.pptx, .ppt, .odp) slide decks into portable PDF handouts that display consistently across projectors, phones, tablets, and web browsers without missing font errors or broken slide margins.',
     howToSteps: [
       { title: 'Upload Presentation', description: 'Select your PPT or PPTX slideshow file.' },
       { title: 'Convert Slides', description: 'Click "Convert to PDF" to format slide layouts.' },
@@ -415,7 +430,9 @@ export const TOOL_SEO_DETAILS: Record<string, ToolSeoDetail> = {
     supportedInput: 'PowerPoint presentations (.pptx, .ppt, .odp)',
     supportedOutput: 'PDF document (.pdf)',
     faqs: [
-      { question: 'Will animations be included in the PDF?', answer: 'PDFs are static document formats, so slides are rendered in their final visual layout state, ready for printing and sharing.' }
+      { question: 'Will animations be included in the PDF?', answer: 'PDFs are static document formats, so slides are rendered in their clean visual layout state ready for printing and sharing.' },
+      { question: 'Do I need Microsoft PowerPoint installed to convert slides?', answer: 'No. PDF Editfy processes presentation decks online directly in your web browser.' },
+      { question: 'Can I lock or watermark the exported PDF presentation?', answer: 'Yes. After downloading, you can immediately apply diagonal watermarks or password protection with our PDF security tools.' }
     ],
     relatedToolIds: ['word-to-pdf', 'excel-to-pdf', 'edit-pdf', 'compress-pdf'],
     canonicalSlug: 'ppt-to-pdf',
@@ -425,11 +442,11 @@ export const TOOL_SEO_DETAILS: Record<string, ToolSeoDetail> = {
   'edit-word': {
     h1: 'Free Online Word Document Editor & Viewer',
     shortIntro: 'Read, edit, and modify Microsoft Word (.docx) files directly in your web browser.',
-    fullDescription: 'Open, inspect, and edit DOCX Word documents without installing Microsoft Office. Make text modifications and export your document to updated DOCX, TXT, or PDF format.',
+    fullDescription: 'Open, inspect, and edit DOCX Word documents directly inside your web browser without paying for desktop office suites. Revise headings, update paragraphs, clean up formatting, and export your updated document immediately as DOCX, printable PDF, or clean plain text.',
     howToSteps: [
       { title: 'Upload Word File', description: 'Select your .docx document to open the browser editor.' },
       { title: 'Edit Text & Content', description: 'Modify paragraphs, headings, and formatting in the rich text workspace.' },
-      { title: 'Save & Export', description: 'Export your updated file as DOCX, TXT, or PDF.' }
+      { title: 'Save & Export', description: 'Export your updated file as DOCX, PDF, or Plain Text TXT.' }
     ],
     features: [
       'Browser-First Rich Word Editor',
@@ -440,7 +457,9 @@ export const TOOL_SEO_DETAILS: Record<string, ToolSeoDetail> = {
     supportedInput: 'Word documents (.docx, .doc, .txt)',
     supportedOutput: 'DOCX, PDF, or TXT file',
     faqs: [
-      { question: 'Can I edit DOCX files on mobile phones and tablets?', answer: 'Yes! PDF Editfy works smoothly across desktop, iPhone, iPad, and Android browsers.' }
+      { question: 'Can I edit DOCX files on mobile phones and tablets?', answer: 'Yes! PDF Editfy works smoothly across desktop, iPhone, iPad, and Android browsers.' },
+      { question: 'Can I export my edited Word file directly to PDF?', answer: 'Yes. Once your text revisions are finished, export straight to PDF or updated DOCX with one click.' },
+      { question: 'Are my edited Word drafts saved on your servers?', answer: 'No. Your document content remains in your local browser memory and disappears when you close the tab.' }
     ],
     relatedToolIds: ['word-to-pdf', 'word-to-txt', 'pdf-to-word', 'edit-pdf'],
     canonicalSlug: 'edit-word',
@@ -450,7 +469,7 @@ export const TOOL_SEO_DETAILS: Record<string, ToolSeoDetail> = {
   'word-to-txt': {
     h1: 'Convert Word (DOCX) to Plain Text (TXT)',
     shortIntro: 'Extract clean, readable plain text from Microsoft Word documents without formatting clutter.',
-    fullDescription: 'Extract pure plain text from DOC and DOCX files. Strips out unwanted XML tags and proprietary metadata to leave you with clean UTF-8 text ready for code, databases, or AI prompts.',
+    fullDescription: 'Extract clean UTF-8 plain text from DOC, DOCX, and RTF files while stripping out hidden XML tags, heavy fonts, and proprietary layout wrappers. Ideal for developers, copywriters, and researchers pasting clean copy into CMS editors, scripts, or markdown notes.',
     howToSteps: [
       { title: 'Select Word File', description: 'Upload the .docx or .doc file.' },
       { title: 'Extract Text', description: 'Click "Convert to TXT" to extract all text content.' },
@@ -459,12 +478,15 @@ export const TOOL_SEO_DETAILS: Record<string, ToolSeoDetail> = {
     features: [
       'Pure UTF-8 Clean Text Extraction',
       'One-Click Copy to Clipboard',
-      'Fast Lightweight Text File Output'
+      'Fast Lightweight Text File Output',
+      'No Account Required'
     ],
     supportedInput: 'Word documents (.docx, .doc, .rtf)',
     supportedOutput: 'Plain text file (.txt)',
     faqs: [
-      { question: 'Does Word to TXT preserve bullet points and paragraphs?', answer: 'Yes. Paragraph breaks and list items are converted into clean plain text line breaks and bullet characters.' }
+      { question: 'Does Word to TXT preserve bullet points and paragraphs?', answer: 'Yes. Paragraph breaks and list items are converted into clean plain text line breaks and readable characters.' },
+      { question: 'Can I copy extracted text without downloading a file?', answer: 'Yes. A preview panel lets you copy the extracted UTF-8 text to your clipboard with one click.' },
+      { question: 'Why is plain TXT useful compared to DOCX?', answer: 'Plain TXT removes hidden styles, broken fonts, and formatting baggage, making copy safe to paste into HTML, code, and plain forms.' }
     ],
     relatedToolIds: ['edit-word', 'word-to-pdf', 'pdf-to-word'],
     canonicalSlug: 'word-to-txt',
@@ -474,7 +496,7 @@ export const TOOL_SEO_DETAILS: Record<string, ToolSeoDetail> = {
   'edit-excel': {
     h1: 'Free Online Excel & CSV Spreadsheet Editor',
     shortIntro: 'Inspect spreadsheet sheets, edit table cells, search data, and export clean XLSX or CSV files.',
-    fullDescription: 'Open, view, and edit Microsoft Excel (.xlsx, .xls) and CSV spreadsheet files online. Search through data rows, edit cell values, add rows, and export updated files instantly.',
+    fullDescription: 'Open, inspect, filter, and edit Microsoft Excel (.xlsx, .xls) and CSV spreadsheets right inside your browser without installing desktop spreadsheet software. Switch between multiple workbook tabs, search large row lists, modify individual cell values, and export clean XLSX or CSV spreadsheets locally.',
     howToSteps: [
       { title: 'Upload Spreadsheet', description: 'Drop your XLSX, XLS, or CSV file into the spreadsheet viewer.' },
       { title: 'Edit Cells & Filter', description: 'Click any cell to edit its value, search columns, or switch sheets.' },
@@ -489,7 +511,9 @@ export const TOOL_SEO_DETAILS: Record<string, ToolSeoDetail> = {
     supportedInput: 'Spreadsheet files (.xlsx, .xls, .csv)',
     supportedOutput: 'Updated XLSX or CSV file',
     faqs: [
-      { question: 'Do I need Excel installed on my computer to edit spreadsheets?', answer: 'No! PDF Editfy provides an online spreadsheet grid directly inside your browser.' }
+      { question: 'Do I need Excel installed on my computer to edit spreadsheets?', answer: 'No! PDF Editfy provides an online spreadsheet grid directly inside your browser.' },
+      { question: 'Can I open multi-sheet XLSX workbooks?', answer: 'Yes. Each worksheet tab appears cleanly so you can inspect and update rows across tabs before exporting.' },
+      { question: 'Can I convert an edited Excel sheet to CSV or PDF?', answer: 'Yes. Export directly as XLSX or CSV, or use Excel to PDF when you need a printable table snapshot.' }
     ],
     relatedToolIds: ['csv-excel-converter', 'excel-to-pdf', 'pdf-to-excel'],
     canonicalSlug: 'edit-excel',
@@ -499,7 +523,7 @@ export const TOOL_SEO_DETAILS: Record<string, ToolSeoDetail> = {
   'csv-excel-converter': {
     h1: 'CSV to Excel & Excel to CSV Converter',
     shortIntro: 'Convert between CSV and Microsoft Excel XLSX spreadsheet formats with UTF-8 character support.',
-    fullDescription: 'Convert comma-separated CSV files into formatted Microsoft Excel (.xlsx) workbooks, or convert multi-sheet Excel files into clean, lightweight CSV tables.',
+    fullDescription: 'Convert comma-separated CSV exports into formatted Microsoft Excel (.xlsx) workbooks, or flatten Excel spreadsheets into clean UTF-8 CSV tables ready for database imports, CRM uploads, and accounting software.',
     howToSteps: [
       { title: 'Upload File', description: 'Upload a CSV or XLSX spreadsheet.' },
       { title: 'Select Target Format', description: 'Choose CSV or XLSX output.' },
@@ -509,12 +533,15 @@ export const TOOL_SEO_DETAILS: Record<string, ToolSeoDetail> = {
     features: [
       'UTF-8 and Special Character Support',
       'Fast Table Re-encoding',
-      'Batch-Friendly Spreadsheet Processing'
+      'Batch-Friendly Spreadsheet Processing',
+      'Zero Server Storage'
     ],
     supportedInput: 'CSV (.csv) and Excel (.xlsx, .xls)',
     supportedOutput: 'CSV (.csv) or Excel (.xlsx)',
     faqs: [
-      { question: 'Does this converter preserve non-English letters and accents?', answer: 'Yes. UTF-8 character encoding is maintained so accents, symbols, and non-Latin characters remain intact.' }
+      { question: 'Does this converter preserve non-English letters and accents?', answer: 'Yes. UTF-8 character encoding is maintained so currency signs, accents, symbols, and non-Latin characters remain intact.' },
+      { question: 'Why convert CSV to XLSX before sharing with clients?', answer: 'XLSX preserves column widths and opens cleanly on double-click in Excel without delimiter or encoding glitches.' },
+      { question: 'Can I inspect the rows before downloading?', answer: 'Yes! Open your file in Edit & View Excel Grid anytime to review headers and cell values.' }
     ],
     relatedToolIds: ['edit-excel', 'excel-to-pdf', 'pdf-to-excel'],
     canonicalSlug: 'csv-excel-converter',
@@ -524,7 +551,7 @@ export const TOOL_SEO_DETAILS: Record<string, ToolSeoDetail> = {
   'image-converter': {
     h1: 'Universal Image Converter - JPG, PNG, WEBP, SVG',
     shortIntro: 'Convert photos and graphics between JPG, PNG, WEBP, SVG, GIF, BMP, and TIFF formats instantly.',
-    fullDescription: 'Convert any image format into another with PDF Editfy. Convert JPG to PNG for transparency, PNG to WEBP for faster website loading, or rasterize SVG vector graphics with zero quality loss.',
+    fullDescription: 'Convert photos, logos, and web assets cleanly between JPG, PNG, WebP, SVG, GIF, BMP, and TIFF formats inside your browser. Turn oversized PNGs into lightweight WebP files for faster website performance, export WebP images back to universally accepted JPG, or rasterize vector SVGs to sharp high-resolution PNGs.',
     howToSteps: [
       { title: 'Upload Image(s)', description: 'Select one or more photos from your device.' },
       { title: 'Choose Target Format', description: 'Select JPG, PNG, WEBP, GIF, SVG, BMP, or TIFF.' },
@@ -540,7 +567,9 @@ export const TOOL_SEO_DETAILS: Record<string, ToolSeoDetail> = {
     supportedInput: 'Any image format (JPG, PNG, WEBP, SVG, GIF, BMP, TIFF)',
     supportedOutput: 'Selected image format (JPG, PNG, WEBP, etc.)',
     faqs: [
-      { question: 'How can I convert JPG to PNG with transparent background?', answer: 'Upload your JPG to our converter, select PNG format, and convert. For white backgrounds, you can remove solid backdrops with the image editor.' }
+      { question: 'Should I convert website images to WebP or keep PNG/JPG?', answer: 'Use WebP for faster page loading (25%–35% smaller than JPG/PNG with transparency support), PNG for lossless logos/signatures, and JPG when legacy upload forms forbid WebP.' },
+      { question: 'Can I batch convert multiple images at once?', answer: 'Yes! Drop multiple photos at once and download each converted image individually or together in a single ZIP file.' },
+      { question: 'Does converting to PNG preserve transparent backgrounds?', answer: 'Yes. Converting transparent WebP, SVG, or GIF graphics to PNG preserves alpha channel transparency.' }
     ],
     relatedToolIds: ['image-compressor', 'image-resizer', 'image-to-pdf', 'pdf-to-image'],
     canonicalSlug: 'image-converter',
@@ -550,7 +579,7 @@ export const TOOL_SEO_DETAILS: Record<string, ToolSeoDetail> = {
   'image-compressor': {
     h1: 'Compress Images Online (JPG, PNG, WEBP)',
     shortIntro: 'Reduce photo file sizes by up to 80% with interactive quality slider and side-by-side preview.',
-    fullDescription: 'Compress heavy JPG, PNG, and WEBP pictures for websites, social media, and email attachments. Use the live quality slider to inspect visual fidelity before downloading.',
+    fullDescription: 'Optimize heavy JPG, PNG, and WebP photos for faster websites, email attachments, e-commerce listings, and strict government upload forms. Tune compression strength visually with the live quality slider, inspect visual clarity side-by-side, and batch-compress multiple pictures locally with zero watermarks.',
     howToSteps: [
       { title: 'Upload Photos', description: 'Select the images you want to compress.' },
       { title: 'Adjust Quality Slider', description: 'Slide to adjust compression ratio (e.g. 70% quality).' },
@@ -566,7 +595,9 @@ export const TOOL_SEO_DETAILS: Record<string, ToolSeoDetail> = {
     supportedInput: 'JPG, PNG, WEBP images',
     supportedOutput: 'Compressed image files',
     faqs: [
-      { question: 'Will compressing my photos make them blurry?', answer: 'No. PDF Editfy uses modern compression algorithms that strip invisible metadata and optimize pixel encoding while retaining crisp visual details.' }
+      { question: 'Will compressing my photos make them blurry?', answer: 'No. At balanced 70%–85% quality presets, PDF Editfy strips redundant metadata and optimizes encoding while keeping details crisp.' },
+      { question: 'How do I compress a photo under 50KB or 100KB for an exam or visa form?', answer: 'Lower the quality slider gradually or switch dimensions in Resize & Crop Images first, then preview the resulting kilobyte size before downloading.' },
+      { question: 'Are my photos uploaded to any cloud server during compression?', answer: 'No. Compression executes locally using HTML5 Canvas in your browser memory.' }
     ],
     relatedToolIds: ['image-converter', 'image-resizer', 'image-to-pdf', 'compress-pdf'],
     canonicalSlug: 'image-compressor',
@@ -576,7 +607,7 @@ export const TOOL_SEO_DETAILS: Record<string, ToolSeoDetail> = {
   'image-resizer': {
     h1: 'Resize & Crop Images Online Free',
     shortIntro: 'Change image pixel dimensions, scale by percentage, crop custom aspect ratios, or rotate photos.',
-    fullDescription: 'Easily resize and crop photos to exact dimensions (e.g. 1920x1080, 1080x1080, 16:9, 1:1, 4:3) for Instagram, YouTube thumbnails, web banners, and profile avatars.',
+    fullDescription: 'Resize and crop photographs to exact pixel dimensions (such as 1920×1080, 1200×630, 1080×1080, or passport dimensions) or scale proportionally by percentage. Frame subjects with preset aspect ratios (16:9, 4:3, 1:1, 9:16), lock aspect proportions to prevent stretching, and rotate or flip photos cleanly in your browser.',
     howToSteps: [
       { title: 'Upload Image', description: 'Choose the photo you want to resize or crop.' },
       { title: 'Set Dimensions or Crop Box', description: 'Type custom width/height in pixels or drag the crop box to frame your subject.' },
@@ -592,7 +623,9 @@ export const TOOL_SEO_DETAILS: Record<string, ToolSeoDetail> = {
     supportedInput: 'JPG, PNG, WEBP, GIF, BMP images',
     supportedOutput: 'Resized image in JPG, PNG, or WEBP',
     faqs: [
-      { question: 'Can I resize photos while keeping their original aspect ratio?', answer: 'Yes. Leave the "Lock Aspect Ratio" box checked to automatically adjust height when you change width.' }
+      { question: 'Can I resize photos while keeping their original aspect ratio?', answer: 'Yes. Leave the "Lock Aspect Ratio" box checked to automatically adjust height when you change width.' },
+      { question: 'Which aspect ratio should I use for social media thumbnails or banners?', answer: 'Use 16:9 (1280×720 or 1920×1080) for YouTube and blog headers, 1:1 for square profile icons, and 9:16 for vertical mobile stories.' },
+      { question: 'Can I convert the output format while resizing?', answer: 'Yes. Choose whether to download your resized graphic as JPG, PNG, or WebP.' }
     ],
     relatedToolIds: ['image-compressor', 'image-converter', 'image-to-pdf'],
     canonicalSlug: 'image-resizer',
@@ -667,7 +700,7 @@ export const TOOL_SEO_DETAILS: Record<string, ToolSeoDetail> = {
   'ocr-reader': {
     h1: 'Free Online OCR - Extract Text from Images & PDF',
     shortIntro: 'Extract editable text from scanned documents, PDF pages, photos, and receipts using Optical Character Recognition.',
-    fullDescription: 'Extract editable text from scanned PDF documents, smartphone photos, receipts, and book pages with PDF Editfy OCR. Copy text directly to your clipboard or download as TXT, Word, or searchable PDF.',
+    fullDescription: 'Extract clean, editable text from scanned PDF documents, smartphone photos of books, printed receipts, and image-only screenshots with PDF Editfy OCR. Powered by client-side optical character recognition across major world languages, your scans stay strictly inside your browser while converting into copyable UTF-8 text or TXT downloads.',
     howToSteps: [
       { title: 'Upload Scanned File or Photo', description: 'Select a scanned PDF or image containing text.' },
       { title: 'Select Document Language', description: 'Choose document language (English, Spanish, French, German, etc.).' },
@@ -683,9 +716,11 @@ export const TOOL_SEO_DETAILS: Record<string, ToolSeoDetail> = {
     supportedInput: 'Scanned PDF, JPG, PNG, WEBP, BMP',
     supportedOutput: 'Plain Text (.txt), Word (.docx), or Searchable PDF',
     faqs: [
-      { question: 'How accurate is the OCR text recognition?', answer: 'PDF Editfy achieves high accuracy on clean scans, screenshots, and sharp camera photos with clear typography.' }
+      { question: 'How accurate is the OCR text recognition?', answer: 'PDF Editfy achieves high accuracy on clean scans, screenshots, and sharp camera photos with clear typography.' },
+      { question: 'How can I improve OCR accuracy on blurry or shadowed receipts?', answer: 'Run the photo through Blur to Clear & Old Photo Restorer with the Clarify Blurry Text preset first to sharpen contrast before running OCR.' },
+      { question: 'Does OCR work on multi-page scanned PDFs?', answer: 'Yes. Each page of a scanned PDF is rendered and processed sequentially right in your browser.' }
     ],
-    relatedToolIds: ['pdf-to-word', 'edit-pdf', 'pdf-to-text', 'word-to-txt'],
+    relatedToolIds: ['pdf-to-word', 'edit-pdf', 'image-enhancer', 'word-to-txt'],
     canonicalSlug: 'ocr-reader',
     alternateSlugs: ['pdf-to-text', 'ocr-pdf', 'extract-text-from-image']
   },
@@ -693,7 +728,7 @@ export const TOOL_SEO_DETAILS: Record<string, ToolSeoDetail> = {
   'universal-converter': {
     h1: 'Batch Universal File Converter',
     shortIntro: 'Upload multiple files of any format and convert, compress, or package them into a single ZIP archive.',
-    fullDescription: 'Convert multiple files in one batch. Combine PDFs, Word documents, Excel sheets, and photos, convert them to your target formats simultaneously, and download a packaged ZIP archive in seconds.',
+    fullDescription: 'Process multiple documents, spreadsheets, and images in a single unified batch workspace. Queue mixed PDFs, DOCX files, XLSX tables, and high-resolution JPG/PNG/WebP assets, run conversions in parallel inside your browser, and download all completed outputs together inside one clean ZIP archive.',
     howToSteps: [
       { title: 'Upload Files in Bulk', description: 'Select or drag multiple files of mixed formats into the workspace.' },
       { title: 'Choose Target Conversion Format', description: 'Select desired output format for all eligible files.' },
@@ -709,7 +744,9 @@ export const TOOL_SEO_DETAILS: Record<string, ToolSeoDetail> = {
     supportedInput: 'PDF, DOCX, XLSX, PPTX, JPG, PNG, WEBP, CSV, TXT',
     supportedOutput: 'Converted files packaged in a ZIP archive',
     faqs: [
-      { question: 'Can I convert 20 files at the same time?', answer: 'Yes! PDF Editfy supports multi-file batch conversions and packs all outputs into a single convenient ZIP file.' }
+      { question: 'Can I convert 20 files at the same time?', answer: 'Yes! PDF Editfy supports multi-file batch conversions and packs all outputs into a single convenient ZIP file.' },
+      { question: 'Can I mix PDFs and images in the same upload queue?', answer: 'Yes. The batch detector identifies each file format automatically and suggests compatible conversion targets.' },
+      { question: 'Is batch conversion limited to paid accounts?', answer: 'No. Batch conversion and ZIP packaging are completely free with zero sign-up required.' }
     ],
     relatedToolIds: ['pdf-to-word', 'edit-pdf', 'compress-pdf', 'image-converter'],
     canonicalSlug: 'universal-converter',
