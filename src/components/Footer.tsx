@@ -134,36 +134,20 @@ export const Footer: React.FC<FooterProps> = ({
               {t('categoriesTitle')}
             </h4>
             <ul className="space-y-2 text-xs">
-              <li>
-                <button onClick={() => onSelectCategory('PDF Tools')} className="hover:text-indigo-400 transition-colors">
-                  {getCategoryName('PDF Tools')}
-                </button>
-              </li>
-              <li>
-                <button onClick={() => onSelectCategory('Word Tools')} className="hover:text-indigo-400 transition-colors">
-                  {getCategoryName('Word Tools')}
-                </button>
-              </li>
-              <li>
-                <button onClick={() => onSelectCategory('Excel Tools')} className="hover:text-indigo-400 transition-colors">
-                  {getCategoryName('Excel Tools')}
-                </button>
-              </li>
-              <li>
-                <button onClick={() => onSelectCategory('PowerPoint Tools')} className="hover:text-indigo-400 transition-colors">
-                  {getCategoryName('PowerPoint Tools')}
-                </button>
-              </li>
-              <li>
-                <button onClick={() => onSelectCategory('Image Tools')} className="hover:text-indigo-400 transition-colors">
-                  {getCategoryName('Image Tools')}
-                </button>
-              </li>
-              <li>
-                <button onClick={() => onSelectCategory('Compression Tools')} className="hover:text-indigo-400 transition-colors">
-                  {getCategoryName('Compression Tools')}
-                </button>
-              </li>
+              {(['PDF Tools', 'Word Tools', 'Excel Tools', 'PowerPoint Tools', 'Image Tools', 'Compression Tools'] as CategoryType[]).map((cat) => (
+                <li key={cat}>
+                  <a
+                    href={`/#${encodeURIComponent(cat)}`}
+                    onClick={(e) => {
+                      e.preventDefault();
+                      onSelectCategory(cat);
+                    }}
+                    className="hover:text-indigo-400 transition-colors"
+                  >
+                    {getCategoryName(cat)}
+                  </a>
+                </li>
+              ))}
             </ul>
           </div>
 
@@ -216,21 +200,21 @@ export const Footer: React.FC<FooterProps> = ({
         {/* Bottom High Density Status & Policy Bar */}
         <div className="pt-8 border-t border-slate-800 flex flex-col sm:flex-row items-center justify-between text-xs text-slate-400 gap-4">
           <div className="flex flex-wrap items-center gap-4 sm:gap-6 text-[11px]">
-            <button onClick={() => onOpenPage('about')} className="hover:text-slate-200 transition-colors">
+            <a href="/about" onClick={(e) => { e.preventDefault(); onOpenPage('about'); }} className="hover:text-slate-200 transition-colors">
               {t('aboutUs')}
-            </button>
-            <button onClick={() => onOpenPage('privacy')} className="hover:text-slate-200 transition-colors">
+            </a>
+            <a href="/privacy" onClick={(e) => { e.preventDefault(); onOpenPage('privacy'); }} className="hover:text-slate-200 transition-colors">
               {t('privacyPolicy')}
-            </button>
-            <button onClick={() => onOpenPage('terms')} className="hover:text-slate-200 transition-colors">
+            </a>
+            <a href="/terms" onClick={(e) => { e.preventDefault(); onOpenPage('terms'); }} className="hover:text-slate-200 transition-colors">
               {t('termsConditions')}
-            </button>
-            <button onClick={() => onOpenPage('contact')} className="hover:text-slate-200 transition-colors">
+            </a>
+            <a href="/disclaimer" onClick={(e) => { e.preventDefault(); onOpenPage('disclaimer'); }} className="hover:text-slate-200 transition-colors">
+              {t('disclaimer')}
+            </a>
+            <a href="/contact" onClick={(e) => { e.preventDefault(); onOpenPage('contact'); }} className="hover:text-slate-200 transition-colors">
               {t('contactSupport')}
-            </button>
-            <button onClick={() => onOpenPage('admin')} className="hover:text-blue-400 text-blue-400 font-bold transition-colors flex items-center gap-1">
-              Admin
-            </button>
+            </a>
           </div>
 
           <div className="flex items-center gap-2 text-[11px] text-slate-400 font-medium">

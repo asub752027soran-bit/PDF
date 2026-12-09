@@ -218,31 +218,31 @@ export const TOOL_SEO_DETAILS: Record<string, ToolSeoDetail> = {
   },
 
   'unlock-pdf': {
-    h1: 'Unlock PDF - Remove Password Security',
-    shortIntro: 'Remove password restrictions from secured PDF documents when you know the password.',
-    fullDescription: 'Unlock encrypted PDF bank statements, salary slips, and archived reports so you can view, print, merge, or annotate pages without re-entering a passphrase every time. Once you authorize decryption with your document password inside your local browser memory, PDF Editfy writes a clean, unrestricted PDF ready for archiving or merging.',
+    h1: 'Unlock Authorized PDF - Save an Unencrypted Copy',
+    shortIntro: 'Create an unencrypted working copy of a PDF you own by verifying your authorized open password locally.',
+    fullDescription: 'Need to merge, print, or archive your own bank statement, salary slip, or tax receipt without typing the passphrase on every view? Enter your valid document password inside your local browser memory to save a clean, unencrypted working copy of PDF files you are authorized to access.',
     howToSteps: [
-      { title: 'Upload Locked PDF', description: 'Select the password-protected PDF document.' },
-      { title: 'Provide Password', description: 'Enter the valid document password to authorize decryption.' },
-      { title: 'Unlock File', description: 'Click "Unlock PDF" to strip the password protection.' },
-      { title: 'Download Unlocked PDF', description: 'Download your open, unprotected PDF file.' }
+      { title: 'Upload Protected PDF', description: 'Select the password-protected PDF document you own.' },
+      { title: 'Enter Valid Password', description: 'Type your authorized document password to verify access and decrypt locally.' },
+      { title: 'Decrypt Authorized Copy', description: 'Click "Decrypt & Save Copy" to write a clean working PDF in browser memory.' },
+      { title: 'Download Working PDF', description: 'Download your unencrypted working copy ready for merging, printing, or archiving.' }
     ],
     features: [
-      'Fast Security Stripping',
-      'Instant Download Without Restrictions',
-      'Maintains Full Document Formatting and Images',
-      '100% Local Browser Decryption'
+      'Authorized Local Browser Decryption',
+      'Preserves Original Typography, Forms & High-DPI Images',
+      '100% Client-Side Password Verification',
+      'Zero Server Uploads or Credential Logging'
     ],
-    supportedInput: 'Encrypted PDF document (.pdf)',
-    supportedOutput: 'Decrypted PDF document (.pdf)',
+    supportedInput: 'Authorized password-protected PDF document (.pdf)',
+    supportedOutput: 'Unencrypted working PDF document (.pdf)',
     faqs: [
-      { question: 'Can I unlock a PDF without knowing the password?', answer: 'For security and compliance reasons, you must provide the authorized password to decrypt and remove open protection from the file.' },
-      { question: 'Does unlocking a PDF change fonts, tables, or page quality?', answer: 'No. Removing security permissions keeps existing vector typography, form fields, and image resolutions completely intact.' },
-      { question: 'Can I merge an unlocked PDF with other documents afterwards?', answer: 'Yes! Once downloaded, the unlocked PDF can be merged, split, compressed, or edited freely using any PDF Editfy tool.' }
+      { question: 'Can I unlock a PDF without knowing the password?', answer: 'No. For privacy and compliance reasons, user-encrypted PDFs require entering the valid authorized document password.' },
+      { question: 'Does saving an unencrypted copy change fonts, tables, or page quality?', answer: 'No. Existing vector typography, form layout, and embedded image resolutions remain completely intact.' },
+      { question: 'Can I merge the decrypted PDF with other documents afterwards?', answer: 'Yes! Once downloaded, the working PDF copy can be merged, split, compressed, or edited cleanly with any PDF Editfy tool.' }
     ],
     relatedToolIds: ['lock-pdf', 'edit-pdf', 'compress-pdf'],
     canonicalSlug: 'unlock-pdf',
-    alternateSlugs: ['remove-pdf-password', 'decrypt-pdf']
+    alternateSlugs: ['decrypt-authorized-pdf', 'decrypt-pdf']
   },
 
   'pdf-to-word': {
@@ -705,7 +705,7 @@ export const TOOL_SEO_DETAILS: Record<string, ToolSeoDetail> = {
       { title: 'Upload Scanned File or Photo', description: 'Select a scanned PDF or image containing text.' },
       { title: 'Select Document Language', description: 'Choose document language (English, Spanish, French, German, etc.).' },
       { title: 'Run OCR Recognition', description: 'Click "Start OCR" to analyze text characters in the image.' },
-      { title: 'Copy or Export Text', description: 'Copy the recognized text or download as a TXT / Word document.' }
+      { title: 'Copy or Export Text', description: 'Copy the recognized text to your clipboard or download it as a clean Plain Text (.txt) file.' }
     ],
     features: [
       'Multi-Language Character Recognition Support',
@@ -714,7 +714,7 @@ export const TOOL_SEO_DETAILS: Record<string, ToolSeoDetail> = {
       '100% Free and Private'
     ],
     supportedInput: 'Scanned PDF, JPG, PNG, WEBP, BMP',
-    supportedOutput: 'Plain Text (.txt), Word (.docx), or Searchable PDF',
+    supportedOutput: 'Plain Text (.txt) or Clipboard Text',
     faqs: [
       { question: 'How accurate is the OCR text recognition?', answer: 'PDF Editfy achieves high accuracy on clean scans, screenshots, and sharp camera photos with clear typography.' },
       { question: 'How can I improve OCR accuracy on blurry or shadowed receipts?', answer: 'Run the photo through Blur to Clear & Old Photo Restorer with the Clarify Blurry Text preset first to sharpen contrast before running OCR.' },

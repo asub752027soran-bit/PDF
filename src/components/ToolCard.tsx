@@ -51,8 +51,12 @@ export const ToolCard: React.FC<ToolCardProps> = ({ tool, customBadge, usageCoun
   const localizedDescription = getToolDescription(tool.id, tool.description);
 
   return (
-    <div
-      onClick={() => onSelect(tool.id)}
+    <a
+      href={`/tool/${tool.id}`}
+      onClick={(e) => {
+        e.preventDefault();
+        onSelect(tool.id);
+      }}
       className={`tool-card group p-4 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl hover:shadow-md transition-all cursor-pointer flex flex-col justify-between border-t-4 ${getTopBorderClass()}`}
     >
       <div>
@@ -114,6 +118,6 @@ export const ToolCard: React.FC<ToolCardProps> = ({ tool, customBadge, usageCoun
         </div>
       </div>
 
-    </div>
+    </a>
   );
 };

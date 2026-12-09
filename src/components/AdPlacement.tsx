@@ -166,7 +166,32 @@ export const AdPlacement: React.FC<AdPlacementProps> = ({
     pendingRefreshRef.current = false;
   }, [toolId, slotType, adServingMode, adsenseSlot, adsensePublisherId, resolvedEzoicPlaceholderId]);
 
+  const handlePrimaryUnfilled = useCallback(() => {
+    setPrimaryUnfilled(true);
+  }, []);
+
+  const handleCustomUnfilled = useCallback(() => {
+    setCustomFailed(true);
+  }, []);
+
+  const matchedCustomAd = useMemo(
+    () => (customFailed ? null : pickCustomAd(customAds, slotType, toolId)),
+    [customFailed, customAds, slotType, toolId, refreshCycle]
+  );
+  const hasManualAdSenseSlot =
+    isValidAdSenseSlot(adsenseSlot) && isValidAdSensePublisher(adsensePublisherId);
+
+  // Google AdSense policy prohibits programmatic ad refreshing on the same page without navigation.
+  // Only allow smartRefresh cycling on first-party / house CustomAdBanner placements.
+  const canSmartRefreshCustomSlot =
+    smartRefresh &&
+    adsEnabled &&
+    Boolean(matchedCustomAd) &&
+    adServingMode !== 'adsense_only' &&
+    adServingMode !== 'ezoic_only';
+
   const executeRefresh = useCallback(() => {
+    if (!canSmartRefreshCustomSlot) return;
     const now = Date.now();
     if (now - lastRefreshAtRef.current < refreshCooldownMs) {
       return;
@@ -182,20 +207,18 @@ export const AdPlacement: React.FC<AdPlacementProps> = ({
 
     pendingRefreshRef.current = false;
     lastRefreshAtRef.current = now;
-    setPrimaryUnfilled(false);
     setCustomFailed(false);
     setRefreshCycle((prev) => prev + 1);
-  }, [refreshCooldownMs]);
+  }, [canSmartRefreshCustomSlot, refreshCooldownMs]);
 
-  // Listen for completed tool operations and explicit smart-refresh signals
+  // Listen for completed tool operations for first-party CustomAdBanner rotations only
   useEffect(() => {
-    if (!smartRefresh || !adsEnabled || typeof window === 'undefined') return;
+    if (!canSmartRefreshCustomSlot || typeof window === 'undefined') return;
 
     const scheduleRefresh = () => {
       if (refreshTimerRef.current) {
         clearTimeout(refreshTimerRef.current);
       }
-      // Slight delay ensures download/result UI renders smoothly before ad slot remounts
       refreshTimerRef.current = setTimeout(() => {
         executeRefresh();
       }, 400);
@@ -225,24 +248,10 @@ export const AdPlacement: React.FC<AdPlacementProps> = ({
       window.removeEventListener('pdfeditfy_action_logged', handleActionLogged);
       window.removeEventListener(AD_SMART_REFRESH_EVENT, handleExplicitSmartRefresh);
     };
-  }, [smartRefresh, adsEnabled, toolId, executeRefresh]);
+  }, [canSmartRefreshCustomSlot, toolId, executeRefresh]);
 
-  const handlePrimaryUnfilled = useCallback(() => {
-    setPrimaryUnfilled(true);
-  }, []);
-
-  const handleCustomUnfilled = useCallback(() => {
-    setCustomFailed(true);
-  }, []);
-
-  const matchedCustomAd = useMemo(
-    () => (customFailed ? null : pickCustomAd(customAds, slotType, toolId)),
-    [customFailed, customAds, slotType, toolId, refreshCycle]
-  );
-  const hasManualAdSenseSlot =
-    isValidAdSenseSlot(adsenseSlot) && isValidAdSensePublisher(adsensePublisherId);
-
-  const instanceKey = `${toolId || 'global'}-${slotType}-${adServingMode}-${adsenseSlot || ''}-${resolvedEzoicPlaceholderId || ''}-${matchedCustomAd?.id || ''}-r${refreshCycle}`;
+  const staticNetworkKey = `${toolId || 'global'}-${slotType}-${adServingMode}-${adsenseSlot || ''}-${resolvedEzoicPlaceholderId || ''}`;
+  const customInstanceKey = `${staticNetworkKey}-${matchedCustomAd?.id || ''}-r${refreshCycle}`;
 
   let bannerNode: React.ReactNode = null;
 
@@ -251,7 +260,7 @@ export const AdPlacement: React.FC<AdPlacementProps> = ({
       if (!primaryUnfilled) {
         bannerNode = (
           <EzoicBanner
-            key={instanceKey}
+            key={staticNetworkKey}
             slotType={slotType}
             placeholderId={resolvedEzoicPlaceholderId}
             siteId={ezoicSiteId}
@@ -266,7 +275,7 @@ export const AdPlacement: React.FC<AdPlacementProps> = ({
       if (matchedCustomAd) {
         bannerNode = (
           <CustomAdBanner
-            key={instanceKey}
+            key={customInstanceKey}
             ad={matchedCustomAd}
             slotType={slotType}
             className="my-0"
@@ -280,7 +289,7 @@ export const AdPlacement: React.FC<AdPlacementProps> = ({
       if (preferCustomSlot && matchedCustomAd) {
         bannerNode = (
           <CustomAdBanner
-            key={instanceKey}
+            key={customInstanceKey}
             ad={matchedCustomAd}
             slotType={slotType}
             className="my-0"
@@ -291,7 +300,7 @@ export const AdPlacement: React.FC<AdPlacementProps> = ({
       } else if (ezoicEnabled && !primaryUnfilled) {
         bannerNode = (
           <EzoicBanner
-            key={instanceKey}
+            key={staticNetworkKey}
             slotType={slotType}
             placeholderId={resolvedEzoicPlaceholderId}
             siteId={ezoicSiteId}
@@ -304,7 +313,7 @@ export const AdPlacement: React.FC<AdPlacementProps> = ({
       } else if (hasManualAdSenseSlot && !primaryUnfilled) {
         bannerNode = (
           <AdSenseBanner
-            key={instanceKey}
+            key={staticNetworkKey}
             slotType={slotType}
             client={adsensePublisherId}
             slot={adsenseSlot}
@@ -316,7 +325,7 @@ export const AdPlacement: React.FC<AdPlacementProps> = ({
       } else if (matchedCustomAd) {
         bannerNode = (
           <CustomAdBanner
-            key={instanceKey}
+            key={customInstanceKey}
             ad={matchedCustomAd}
             slotType={slotType}
             className="my-0"
@@ -329,7 +338,7 @@ export const AdPlacement: React.FC<AdPlacementProps> = ({
       if (ezoicEnabled && !primaryUnfilled) {
         bannerNode = (
           <EzoicBanner
-            key={instanceKey}
+            key={staticNetworkKey}
             slotType={slotType}
             placeholderId={resolvedEzoicPlaceholderId}
             siteId={ezoicSiteId}
@@ -342,7 +351,7 @@ export const AdPlacement: React.FC<AdPlacementProps> = ({
       } else if (hasManualAdSenseSlot && !primaryUnfilled) {
         bannerNode = (
           <AdSenseBanner
-            key={instanceKey}
+            key={staticNetworkKey}
             slotType={slotType}
             client={adsensePublisherId}
             slot={adsenseSlot}
@@ -354,7 +363,7 @@ export const AdPlacement: React.FC<AdPlacementProps> = ({
       } else if (matchedCustomAd) {
         bannerNode = (
           <CustomAdBanner
-            key={instanceKey}
+            key={customInstanceKey}
             ad={matchedCustomAd}
             slotType={slotType}
             className="my-0"
@@ -366,7 +375,7 @@ export const AdPlacement: React.FC<AdPlacementProps> = ({
     } else if (hasManualAdSenseSlot && !primaryUnfilled) {
       bannerNode = (
         <AdSenseBanner
-          key={instanceKey}
+          key={staticNetworkKey}
           slotType={slotType}
           client={adsensePublisherId}
           slot={adsenseSlot}
@@ -383,10 +392,10 @@ export const AdPlacement: React.FC<AdPlacementProps> = ({
     onRenderStateChange?.(hasBanner);
   }, [hasBanner, onRenderStateChange]);
 
-  // Track slot viewport presence and browser tab visibility so deferred smart-refreshes
-  // execute only when the ad placement is genuinely visible to the user.
+  // Track slot viewport presence and browser tab visibility so deferred custom rotations
+  // execute only when the placement is genuinely visible to the user.
   useEffect(() => {
-    if (!smartRefresh || !adsEnabled) return;
+    if (!canSmartRefreshCustomSlot) return;
 
     if (!hasBanner) {
       isInViewportRef.current = true;

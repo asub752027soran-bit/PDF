@@ -419,7 +419,7 @@ async function startServer() {
 
   if (isProduction) {
     const distPath = path.join(process.cwd(), 'dist');
-    app.use(express.static(distPath));
+    app.use(express.static(distPath, { index: false, redirect: false }));
     app.get('*', (req, res) => {
       const indexPath = path.join(distPath, 'index.html');
       if (fs.existsSync(indexPath)) {
@@ -463,7 +463,7 @@ async function startServer() {
     } catch (err) {
       console.warn('Vite dev server initialization failed, falling back to static files:', err);
       const distPath = path.join(process.cwd(), 'dist');
-      app.use(express.static(distPath));
+      app.use(express.static(distPath, { index: false, redirect: false }));
       app.get('*', (req, res) => {
         const indexPath = path.join(distPath, 'index.html');
         if (fs.existsSync(indexPath)) {

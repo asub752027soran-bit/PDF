@@ -43,12 +43,16 @@ export const ContactPage: React.FC<ContactPageProps> = ({ onBack }) => {
       
       {/* Header */}
       <div className="flex items-center justify-between border-b border-slate-200 dark:border-slate-800 pb-4">
-        <button
-          onClick={onBack}
+        <a
+          href="/"
+          onClick={(e) => {
+            e.preventDefault();
+            onBack();
+          }}
           className="flex items-center gap-1.5 text-xs font-bold text-slate-600 dark:text-slate-300 hover:text-blue-600 dark:hover:text-blue-400 transition-colors cursor-pointer"
         >
           <ArrowLeft className="w-4 h-4" /> Back to Home
-        </button>
+        </a>
         <div className="text-right">
           <h1 className="text-xl font-extrabold text-slate-900 dark:text-white flex items-center gap-2 justify-end">
             <Mail className="w-5 h-5 text-blue-600" /> Contact Support Team

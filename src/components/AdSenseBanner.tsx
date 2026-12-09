@@ -176,7 +176,7 @@ export const AdSenseBanner: React.FC<AdSenseBannerProps> = ({
           data-ad-client={trimmedClient}
           data-ad-slot={trimmedSlot}
           data-ad-format={adFormat}
-          data-full-width-responsive="false"
+          data-full-width-responsive={adFormat === 'auto' || adFormat === 'horizontal' ? 'true' : 'false'}
         />
       </div>
     </div>

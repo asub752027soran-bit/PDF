@@ -4,20 +4,25 @@ import { ArrowLeft, ShieldCheck, FileText, AlertTriangle, Info, Lock, ExternalLi
 interface CompliancePagesProps {
   page: 'privacy' | 'terms' | 'disclaimer' | 'about';
   onBack: () => void;
+  onOpenPage?: (pageName: string) => void;
 }
 
-export const CompliancePages: React.FC<CompliancePagesProps> = ({ page, onBack }) => {
+export const CompliancePages: React.FC<CompliancePagesProps> = ({ page, onBack, onOpenPage }) => {
   return (
     <div className="max-w-4xl mx-auto px-4 py-8 space-y-6">
       
       {/* Header (Note: In strict compliance with Google AdSense Publisher Policies, no advertising tags are placed on legal and policy pages) */}
       <div className="flex items-center justify-between border-b border-slate-200 dark:border-slate-800 pb-4">
-        <button
-          onClick={onBack}
+        <a
+          href="/"
+          onClick={(e) => {
+            e.preventDefault();
+            onBack();
+          }}
           className="flex items-center gap-1.5 text-xs font-bold text-slate-600 dark:text-slate-300 hover:text-blue-600 dark:hover:text-blue-400 transition-colors cursor-pointer"
         >
           <ArrowLeft className="w-4 h-4" /> Back to Home
-        </button>
+        </a>
         <div className="text-right">
           <h1 className="text-xl sm:text-2xl font-extrabold text-slate-900 dark:text-white capitalize flex items-center gap-2 justify-end">
             {page === 'privacy' && <ShieldCheck className="w-5 h-5 text-blue-600" />}
@@ -336,6 +341,34 @@ export const CompliancePages: React.FC<CompliancePagesProps> = ({ page, onBack }
         )}
 
       </div>
+
+      <nav aria-label="Legal and Informational Pages" className="flex flex-wrap items-center justify-center gap-4 text-xs font-semibold text-slate-500 dark:text-slate-400 pt-2">
+        {[
+          { id: 'about', label: 'About Us' },
+          { id: 'privacy', label: 'Privacy Policy' },
+          { id: 'terms', label: 'Terms of Service' },
+          { id: 'disclaimer', label: 'Disclaimer' },
+          { id: 'contact', label: 'Contact Support' },
+          { id: 'faq', label: 'FAQ' },
+          { id: 'blog', label: 'Guides & Knowledge Hub' },
+        ].map((item) => (
+          <a
+            key={item.id}
+            href={`/${item.id}`}
+            onClick={(e) => {
+              if (onOpenPage) {
+                e.preventDefault();
+                onOpenPage(item.id);
+              }
+            }}
+            className={`hover:text-blue-600 dark:hover:text-blue-400 transition-colors ${
+              page === item.id ? 'text-blue-600 dark:text-blue-400 font-bold underline underline-offset-4' : ''
+            }`}
+          >
+            {item.label}
+          </a>
+        ))}
+      </nav>
 
     </div>
   );

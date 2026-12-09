@@ -55,9 +55,13 @@ export const NotFoundPage: React.FC<NotFoundPageProps> = ({ onGoHome, onSelectTo
         </h2>
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 max-w-lg mx-auto">
           {filteredTools.map((tool) => (
-            <button
+            <a
               key={tool.id}
-              onClick={() => onSelectTool(tool.id)}
+              href={`/tool/${tool.id}`}
+              onClick={(e) => {
+                e.preventDefault();
+                onSelectTool(tool.id);
+              }}
               className="p-3 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl flex items-center justify-between hover:border-blue-500 dark:hover:border-blue-500 transition-all text-left group shadow-xs cursor-pointer"
             >
               <div className="flex items-center gap-2.5">
@@ -67,19 +71,23 @@ export const NotFoundPage: React.FC<NotFoundPageProps> = ({ onGoHome, onSelectTo
                 </span>
               </div>
               <ArrowRight className="w-3.5 h-3.5 text-slate-400 group-hover:text-blue-600 transition-colors" />
-            </button>
+            </a>
           ))}
         </div>
       </div>
 
       <div className="pt-4 flex items-center justify-center gap-3">
-        <button
-          onClick={onGoHome}
+        <a
+          href="/"
+          onClick={(e) => {
+            e.preventDefault();
+            onGoHome();
+          }}
           className="px-5 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold flex items-center gap-2 shadow-xs transition-colors cursor-pointer"
         >
           <Home className="w-4 h-4" />
           Back to Homepage
-        </button>
+        </a>
       </div>
     </div>
   );

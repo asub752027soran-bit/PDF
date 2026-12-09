@@ -9,7 +9,8 @@ import {
   ArrowRight,
   Check,
   Languages,
-  Share2
+  Share2,
+  Menu
 } from 'lucide-react';
 import { TOOLS } from '../data/toolsData';
 import { CategoryType } from '../types';
@@ -52,6 +53,7 @@ export const Header: React.FC<HeaderProps> = ({
   onOpenPage,
 }) => {
   const [showRecentDropdown, setShowRecentDropdown] = useState(false);
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [isCopied, setIsCopied] = useState(false);
 
   const { currentLanguage: ctxLanguage, setLanguage, t } = useLanguage();
@@ -114,10 +116,19 @@ export const Header: React.FC<HeaderProps> = ({
   const recentTools = TOOLS.filter((tItem) => recentlyUsed.includes(tItem.id));
 
   return (
-    <header className="h-16 flex items-center justify-between px-4 sm:px-6 lg:px-8 bg-white dark:bg-slate-900 border-b border-slate-200 dark:border-slate-800 shrink-0 sticky top-0 z-40 transition-colors">
+    <header className="bg-white dark:bg-slate-900 border-b border-slate-200 dark:border-slate-800 shrink-0 sticky top-0 z-40 transition-colors">
+      <div className="h-16 flex items-center justify-between px-4 sm:px-6 lg:px-8">
       
       {/* Brand & Logo */}
-      <div className="flex items-center gap-2.5 cursor-pointer shrink-0" onClick={onGoHome}>
+      <a
+        href="/"
+        onClick={(e) => {
+          e.preventDefault();
+          setMobileMenuOpen(false);
+          onGoHome();
+        }}
+        className="flex items-center gap-2.5 cursor-pointer shrink-0"
+      >
         <img
           src="/favicon.svg"
           alt="PDF Editfy – Free Online PDF Tools"
@@ -128,7 +139,7 @@ export const Header: React.FC<HeaderProps> = ({
         <span className="text-xl font-extrabold tracking-tight text-slate-900 dark:text-white">
           PDF Editfy
         </span>
-      </div>
+      </a>
 
       {/* High Density Search Input Bar */}
       <div className="flex-1 max-w-md mx-4 sm:mx-8 relative hidden sm:block">
@@ -281,9 +292,11 @@ export const Header: React.FC<HeaderProps> = ({
                   )}
                 </div>
                 {recentTools.map((tool) => (
-                  <button
+                  <a
                     key={tool.id}
-                    onClick={() => {
+                    href={`/tool/${tool.id}`}
+                    onClick={(e) => {
+                      e.preventDefault();
                       onSelectTool(tool.id);
                       setShowRecentDropdown(false);
                     }}
@@ -291,7 +304,7 @@ export const Header: React.FC<HeaderProps> = ({
                   >
                     <span className="truncate">{tool.name}</span>
                     <ArrowRight className="w-3 h-3 text-slate-400" />
-                  </button>
+                  </a>
                 ))}
               </div>
             )}
@@ -356,12 +369,115 @@ export const Header: React.FC<HeaderProps> = ({
           onClick={() => setDarkMode(!darkMode)}
           className="p-2 rounded-lg text-slate-500 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
           title={t('toggleTheme')}
+          aria-label={t('toggleTheme')}
         >
           {darkMode ? <Sun className="w-4 h-4 text-amber-400" /> : <Moon className="w-4 h-4 text-slate-600" />}
         </button>
 
+        {/* Mobile Navigation Toggle */}
+        <button
+          type="button"
+          onClick={() => setMobileMenuOpen((prev) => !prev)}
+          className="md:hidden p-2 rounded-lg text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer"
+          aria-label="Toggle mobile navigation menu"
+          aria-expanded={mobileMenuOpen}
+        >
+          {mobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
+        </button>
+
+      </div>
       </div>
 
+      {/* Mobile Navigation Drawer */}
+      {mobileMenuOpen && (
+        <nav
+          aria-label="Mobile Navigation"
+          className="md:hidden border-t border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-4 py-3 grid grid-cols-2 gap-2 text-xs font-semibold"
+        >
+          <a
+            href="/"
+            onClick={(e) => {
+              e.preventDefault();
+              setMobileMenuOpen(false);
+              onSelectCategory('All');
+              onGoHome();
+            }}
+            className="px-3 py-2 rounded-lg bg-slate-50 dark:bg-slate-800 text-slate-800 dark:text-slate-100 hover:text-blue-600"
+          >
+            {t('allTools')}
+          </a>
+          <a
+            href="/tool/compress-pdf"
+            onClick={(e) => {
+              e.preventDefault();
+              setMobileMenuOpen(false);
+              onSelectTool('compress-pdf');
+            }}
+            className="px-3 py-2 rounded-lg bg-slate-50 dark:bg-slate-800 text-slate-800 dark:text-slate-100 hover:text-blue-600"
+          >
+            {t('compress')} PDF
+          </a>
+          <a
+            href="/tool/gst-invoice-generator"
+            onClick={(e) => {
+              e.preventDefault();
+              setMobileMenuOpen(false);
+              onSelectTool('gst-invoice-generator');
+            }}
+            className="px-3 py-2 rounded-lg bg-slate-50 dark:bg-slate-800 text-slate-800 dark:text-slate-100 hover:text-blue-600"
+          >
+            GST Invoice
+          </a>
+          {onOpenPage && (
+            <>
+              <a
+                href="/blog"
+                onClick={(e) => {
+                  e.preventDefault();
+                  setMobileMenuOpen(false);
+                  onOpenPage('blog');
+                }}
+                className="px-3 py-2 rounded-lg bg-slate-50 dark:bg-slate-800 text-slate-800 dark:text-slate-100 hover:text-blue-600"
+              >
+                Guides &amp; Blog
+              </a>
+              <a
+                href="/faq"
+                onClick={(e) => {
+                  e.preventDefault();
+                  setMobileMenuOpen(false);
+                  onOpenPage('faq');
+                }}
+                className="px-3 py-2 rounded-lg bg-slate-50 dark:bg-slate-800 text-slate-800 dark:text-slate-100 hover:text-blue-600"
+              >
+                FAQ
+              </a>
+              <a
+                href="/about"
+                onClick={(e) => {
+                  e.preventDefault();
+                  setMobileMenuOpen(false);
+                  onOpenPage('about');
+                }}
+                className="px-3 py-2 rounded-lg bg-slate-50 dark:bg-slate-800 text-slate-800 dark:text-slate-100 hover:text-blue-600"
+              >
+                About Us
+              </a>
+              <a
+                href="/contact"
+                onClick={(e) => {
+                  e.preventDefault();
+                  setMobileMenuOpen(false);
+                  onOpenPage('contact');
+                }}
+                className="px-3 py-2 rounded-lg bg-slate-50 dark:bg-slate-800 text-slate-800 dark:text-slate-100 hover:text-blue-600"
+              >
+                Contact Support
+              </a>
+            </>
+          )}
+        </nav>
+      )}
     </header>
   );
 };

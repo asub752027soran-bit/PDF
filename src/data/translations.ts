@@ -34,7 +34,7 @@ export const TRANSLATIONS: Record<LanguageCode, Record<string, string>> = {
 
     // Hero Drag & Drop
     heroTitle: "Drag & Drop Files Here",
-    heroSub: "PDF, Word, Excel, JPG, PNG, and more (Max 1GB) • Zero Sign Up Required",
+    heroSub: "PDF, Word, Excel, JPG, PNG, and more • Private Browser Processing • Zero Sign Up",
     autoDetect: "Auto-Detect",
 
     // Sidebar
@@ -70,8 +70,8 @@ export const TRANSLATIONS: Record<LanguageCode, Record<string, string>> = {
     feat_noAccountDesc: "Zero signup or login requirements. Use all PDF, Word, Excel, and Image tools instantly.",
     feat_secureTitle: "100% Secure & Private",
     feat_secureDesc: "Files process directly in your browser memory or auto-delete from temporary buffers in 15 mins.",
-    feat_adsenseTitle: "AdSense Compliant",
-    feat_adsenseDesc: "Designed according to Google webmaster and advertisement quality policies with transparent privacy terms.",
+    feat_adsenseTitle: "Zero Watermarks & Limits",
+    feat_adsenseDesc: "Export clean PDFs, spreadsheets, and images without branding stamps, paywalls, or daily quotas.",
     feat_batchTitle: "Batch Processing",
     feat_batchDesc: "Convert, compress, and merge multiple documents simultaneously with instant ZIP archive export.",
 
@@ -114,7 +114,7 @@ export const TRANSLATIONS: Record<LanguageCode, Record<string, string>> = {
     tool_lock_pdf_name: "Protect & Lock PDF",
     tool_lock_pdf_desc: "Encrypt PDF documents with a strong password to prevent unauthorized access.",
     tool_unlock_pdf_name: "Unlock PDF",
-    tool_unlock_pdf_desc: "Remove password protection and restriction locks from secured PDF files.",
+    tool_unlock_pdf_desc: "Save an unencrypted working copy of an authorized PDF you own using your valid password.",
     tool_pdf_to_word_name: "PDF to Word",
     tool_pdf_to_word_desc: "Convert PDF files into fully editable Microsoft Word documents (.docx or .doc).",
     tool_word_to_pdf_name: "Word to PDF",
@@ -171,7 +171,7 @@ export const TRANSLATIONS: Record<LanguageCode, Record<string, string>> = {
 
     // Hero Drag & Drop
     heroTitle: "Arrastra y Suelta Tus Archivos Aquí",
-    heroSub: "PDF, Word, Excel, JPG, PNG y más (Máx 1GB) • Sin Necesidad de Registro",
+    heroSub: "PDF, Word, Excel, JPG, PNG y más • Procesamiento Local • Sin Registro",
     autoDetect: "Detección Automática",
 
     // Sidebar
@@ -207,8 +207,8 @@ export const TRANSLATIONS: Record<LanguageCode, Record<string, string>> = {
     feat_noAccountDesc: "Cero requisitos de inicio de sesión. Utiliza todas las herramientas de PDF, Word, Excel e Imagen al instante.",
     feat_secureTitle: "100% Seguro y Privado",
     feat_secureDesc: "Los archivos se procesan directamente en la memoria de tu navegador o se eliminan automáticamente.",
-    feat_adsenseTitle: "Conforme con AdSense",
-    feat_adsenseDesc: "Diseñado según las políticas de calidad de Google con términos de privacidad transparentes.",
+    feat_adsenseTitle: "Sin Marcas de Agua ni Límites",
+    feat_adsenseDesc: "Exporta documentos PDF, hojas de cálculo e imágenes limpias sin marcas ni muros de pago.",
     feat_batchTitle: "Procesamiento por Lotes",
     feat_batchDesc: "Convierte, comprime y une varios documentos simultáneamente con descarga instantánea en ZIP.",
 
@@ -251,7 +251,7 @@ export const TRANSLATIONS: Record<LanguageCode, Record<string, string>> = {
     tool_lock_pdf_name: "Proteger y Bloquear PDF",
     tool_lock_pdf_desc: "Cifra documentos PDF con una contraseña segura para evitar accesos no autorizados.",
     tool_unlock_pdf_name: "Desbloquear PDF",
-    tool_unlock_pdf_desc: "Elimina la protección por contraseña y las restricciones de archivos PDF seguros.",
+    tool_unlock_pdf_desc: "Guarda una copia sin cifrado de un PDF autorizado ingresando tu contraseña válida.",
     tool_pdf_to_word_name: "PDF a Word",
     tool_pdf_to_word_desc: "Convierte archivos PDF en documentos de Microsoft Word totalmente editables (.docx o .doc).",
     tool_word_to_pdf_name: "Word a PDF",
@@ -308,7 +308,7 @@ export const TRANSLATIONS: Record<LanguageCode, Record<string, string>> = {
 
     // Hero Drag & Drop
     heroTitle: "Glissez et Déposez Vos Fichiers Ici",
-    heroSub: "PDF, Word, Excel, JPG, PNG, et plus (Max 1 Go) • Aucune Inscription Requise",
+    heroSub: "PDF, Word, Excel, JPG, PNG et plus • Traitement Local • Sans Inscription",
     autoDetect: "Détection Automatique",
 
     // Sidebar
@@ -344,8 +344,8 @@ export const TRANSLATIONS: Record<LanguageCode, Record<string, string>> = {
     feat_noAccountDesc: "Zéro inscription requise. Utilisez tous les outils PDF, Word, Excel et Image instantanément.",
     feat_secureTitle: "100% Sécurisé & Privé",
     feat_secureDesc: "Les fichiers sont traités dans la mémoire de votre navigateur ou supprimés automatiquement.",
-    feat_adsenseTitle: "Conforme à Google AdSense",
-    feat_adsenseDesc: "Conçu selon les politiques de Google avec des conditions de confidentialité transparentes.",
+    feat_adsenseTitle: "Sans Filigrane ni Limite",
+    feat_adsenseDesc: "Exportez vos PDF, feuilles de calcul et images propres sans filigrane ni abonnement.",
     feat_batchTitle: "Traitement par Lots",
     feat_batchDesc: "Convertissez, compressez et fusionnez plusieurs documents simultanément avec téléchargement ZIP instantané.",
 
@@ -388,7 +388,7 @@ export const TRANSLATIONS: Record<LanguageCode, Record<string, string>> = {
     tool_lock_pdf_name: "Protéger & Verrouiller un PDF",
     tool_lock_pdf_desc: "Chiffrez vos documents PDF avec un mot de passe sécurisé pour empêcher tout accès non autorisé.",
     tool_unlock_pdf_name: "Déverrouiller un PDF",
-    tool_unlock_pdf_desc: "Supprimez la protection par mot de passe des fichiers PDF sécurisés.",
+    tool_unlock_pdf_desc: "Enregistrez une copie déchiffrée d'un PDF autorisé à l'aide de votre mot de passe valide.",
     tool_pdf_to_word_name: "PDF en Word",
     tool_pdf_to_word_desc: "Convertissez des PDF en documents Microsoft Word (.docx ou .doc) entièrement modifiables.",
     tool_word_to_pdf_name: "Word en PDF",
@@ -445,7 +445,7 @@ export const TRANSLATIONS: Record<LanguageCode, Record<string, string>> = {
 
     // Hero Drag & Drop
     heroTitle: "Dateien Hier Hineinziehen & Ablegen",
-    heroSub: "PDF, Word, Excel, JPG, PNG und mehr (Max 1GB) • Keine Registrierung Erforderlich",
+    heroSub: "PDF, Word, Excel, JPG, PNG und mehr • Lokale Verarbeitung • Ohne Registrierung",
     autoDetect: "Automatische Erkennung",
 
     // Sidebar
@@ -481,8 +481,8 @@ export const TRANSLATIONS: Record<LanguageCode, Record<string, string>> = {
     feat_noAccountDesc: "Keine Anmeldung erforderlich. Nutzen Sie alle PDF-, Word-, Excel- und Bildwerkzeuge sofort.",
     feat_secureTitle: "100% Sicher & Privat",
     feat_secureDesc: "Dateien werden direkt im Browserspeicher verarbeitet oder automatisch gelöscht.",
-    feat_adsenseTitle: "AdSense-Konform",
-    feat_adsenseDesc: "Entwickelt nach den Qualitätsrichtlinien von Google mit transparenten Datenschutzbestimmungen.",
+    feat_adsenseTitle: "Ohne Wasserzeichen & Limits",
+    feat_adsenseDesc: "Exportieren Sie saubere PDFs, Tabellen und Bilder ohne Wasserzeichen oder Bezahlschranke.",
     feat_batchTitle: "Stapelverarbeitung",
     feat_batchDesc: "Mehrere Dokumente gleichzeitig konvertieren, komprimieren und zusammenfügen mit ZIP-Download.",
 
@@ -525,7 +525,7 @@ export const TRANSLATIONS: Record<LanguageCode, Record<string, string>> = {
     tool_lock_pdf_name: "PDF Schützen & Sperren",
     tool_lock_pdf_desc: "Verschlüsseln Sie PDF-Dokumente mit einem sicheren Passwort gegen unbefugten Zugriff.",
     tool_unlock_pdf_name: "PDF Entsperren",
-    tool_unlock_pdf_desc: "Entfernen Sie Passwortschutz und Einschränkungen von gesicherten PDF-Dateien.",
+    tool_unlock_pdf_desc: "Speichern Sie eine entschlüsselte Arbeitskopie Ihres PDFs mit Ihrem gültigen Passwort.",
     tool_pdf_to_word_name: "PDF in Word",
     tool_pdf_to_word_desc: "Konvertieren Sie PDF-Dateien in vollständig bearbeitbare Microsoft Word-Dokumente (.docx/.doc).",
     tool_word_to_pdf_name: "Word in PDF",

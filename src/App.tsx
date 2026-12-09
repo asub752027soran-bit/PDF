@@ -64,8 +64,8 @@ const DEFAULT_ADMIN_CONFIG: AdminConfig = {
   homepageSeoTitle: 'PDF Editfy – Free Online PDF Editor, Converter & Compressor',
   homepageSeoDescription: 'Edit, convert, compress, merge, split and manage PDF files online with PDF Editfy. Fast, easy and free online PDF tools.',
   announcementBar: {
-    enabled: true,
-    text: '🎉 Welcome to PDF Editfy – 100% Free Online PDF, Word, Excel & Image Tools with Zero Sign Up!',
+    enabled: false,
+    text: 'Welcome to PDF Editfy – Free Online PDF, Word, Excel & Image Workstation.',
     type: 'info',
   },
   maintenanceMode: false,
@@ -803,6 +803,8 @@ export default function App() {
                 searchQuery={searchQuery}
                 setSearchQuery={setSearchQuery}
                 onQuickSelect={handleSelectTool}
+                onFilesSelected={handleGlobalFilesDropped}
+                onOpenPage={handleOpenPage}
               />
 
               <ToolGrid
@@ -922,7 +924,7 @@ export default function App() {
               {activePage === 'faq' && <FAQPage onBack={handleGoHome} />}
               {activePage === 'contact' && <ContactPage onBack={handleGoHome} />}
               {(activePage === 'privacy' || activePage === 'terms' || activePage === 'disclaimer' || activePage === 'about') && (
-                <CompliancePages page={activePage as any} onBack={handleGoHome} />
+                <CompliancePages page={activePage as any} onBack={handleGoHome} onOpenPage={handleOpenPage} />
               )}
 
               {/* ADMIN DASHBOARD PAGE */}

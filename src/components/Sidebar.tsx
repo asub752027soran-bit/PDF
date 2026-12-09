@@ -54,9 +54,13 @@ export const Sidebar: React.FC<SidebarProps> = ({
         ) : (
           <div className="space-y-1.5">
             {recentTools.slice(0, 4).map((tool, idx) => (
-              <button
+              <a
                 key={tool.id}
-                onClick={() => onSelectTool(tool.id)}
+                href={`/tool/${tool.id}`}
+                onClick={(e) => {
+                  e.preventDefault();
+                  onSelectTool(tool.id);
+                }}
                 className={`w-full flex items-center justify-between p-2 rounded-lg text-xs font-semibold transition-all border ${
                   idx === 0
                     ? 'bg-blue-50 dark:bg-blue-950/60 text-blue-700 dark:text-blue-300 border-blue-200/80 dark:border-blue-800/60 shadow-xs'
@@ -67,7 +71,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
                   <span className="w-2 h-2 rounded-full bg-blue-600 animate-pulse shrink-0" />
                   <span className="truncate">{getToolName(tool.id, tool.name)}</span>
                 </div>
-              </button>
+              </a>
             ))}
           </div>
         )}
@@ -80,13 +84,17 @@ export const Sidebar: React.FC<SidebarProps> = ({
           {t('categories')}
         </p>
         
-        <nav className="space-y-1">
+        <nav aria-label="Tool Categories" className="space-y-1">
           {CATEGORIES.map((cat) => {
             const isActive = currentCategory === cat;
             return (
-              <button
+              <a
                 key={cat}
-                onClick={() => onSelectCategory(cat)}
+                href={cat === 'All' ? '/' : `/#${encodeURIComponent(cat)}`}
+                onClick={(e) => {
+                  e.preventDefault();
+                  onSelectCategory(cat);
+                }}
                 className={`w-full flex items-center justify-between px-3 py-2 rounded-lg text-xs font-bold transition-all ${
                   isActive
                     ? 'bg-slate-900 text-white dark:bg-blue-600 dark:text-white shadow-sm'
@@ -94,14 +102,53 @@ export const Sidebar: React.FC<SidebarProps> = ({
                 }`}
               >
                 <span>{getCategoryName(cat)}</span>
-              </button>
+              </a>
             );
           })}
         </nav>
       </div>
 
+      {/* Helpful Resources Links */}
+      {onOpenPage && (
+        <div className="mt-6 pt-5 border-t border-slate-100 dark:border-slate-800 space-y-1.5">
+          <p className="text-xs font-bold text-slate-400 dark:text-slate-500 uppercase tracking-widest mb-2">
+            Resources
+          </p>
+          <a
+            href="/blog"
+            onClick={(e) => {
+              e.preventDefault();
+              onOpenPage('blog');
+            }}
+            className="block px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-blue-600"
+          >
+            Guides &amp; Tutorials
+          </a>
+          <a
+            href="/faq"
+            onClick={(e) => {
+              e.preventDefault();
+              onOpenPage('faq');
+            }}
+            className="block px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-blue-600"
+          >
+            FAQ &amp; Help
+          </a>
+          <a
+            href="/about"
+            onClick={(e) => {
+              e.preventDefault();
+              onOpenPage('about');
+            }}
+            className="block px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-blue-600"
+          >
+            About PDF Editfy
+          </a>
+        </div>
+      )}
+
       {/* High Density Privacy Promise Card */}
-      <div className="mt-8 p-4 bg-slate-50 dark:bg-slate-800/60 border border-slate-200/80 dark:border-slate-700/60 rounded-xl text-xs text-slate-500 dark:text-slate-400 space-y-1">
+      <div className="mt-6 p-4 bg-slate-50 dark:bg-slate-800/60 border border-slate-200/80 dark:border-slate-700/60 rounded-xl text-xs text-slate-500 dark:text-slate-400 space-y-1">
         <p className="font-bold text-slate-700 dark:text-slate-300 flex items-center gap-1 text-[11px]">
           <Lock className="w-3 h-3 text-blue-600 dark:text-blue-400" />
           {t('privacyPromiseTitle')}

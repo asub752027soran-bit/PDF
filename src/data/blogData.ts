@@ -81,7 +81,7 @@ To produce a clean, editable DOCX document rather than scrambled text boxes, a c
 
 1. **Check Whether Text Is Selectable**: Open the PDF and try highlighting a sentence. If individual words select cleanly, the file contains native text streams and converts with near-exact accuracy.
 2. **Run OCR First on Scanned Pages**: If the PDF is a photo or flatbed scan where you cannot highlight text, use the **OCR Reader** tool first to extract the embedded characters before building a Word document.
-3. **Remove Unnecessary Password Locks**: If a PDF restricts text copying via an owner password, unlock it with your authorized password first using **Unlock PDF**.
+3. **Prepare an Authorized Working Copy of Encrypted PDFs**: If a PDF requires an open password to read or copy, enter your valid document password in **Unlock PDF** first to create an editable working copy before conversion.
 
 ## Step-by-Step Workflow in PDF Editfy
 

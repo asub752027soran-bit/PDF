@@ -102,13 +102,13 @@ export const TOOLS: ToolItem[] = [
     id: 'unlock-pdf',
     name: 'Unlock PDF',
     category: 'PDF Tools',
-    description: 'Remove password protection and restriction locks from secured PDF files.',
+    description: 'Create an unencrypted working copy of an authorized PDF you own using your valid document password.',
     iconName: 'Unlock',
     badge: 'Free',
     supportedFormats: ['PDF'],
-    tags: ['unlock', 'password removal', 'decrypt', 'remove lock'],
-    seoTitle: 'Unlock PDF - Remove Password Security Online',
-    seoDescription: 'Remove PDF password protection instantly to edit, print, or copy protected documents.'
+    tags: ['unlock', 'decrypt authorized pdf', 'open pdf copy', 'pdf decryption'],
+    seoTitle: 'Unlock Authorized PDF - Decrypt Your Password-Protected PDF',
+    seoDescription: 'Create an unencrypted working copy of a PDF you own by entering your valid open password privately in your browser.'
   },
 
   // --- CONVERSION TOOLS (PDF ↔ Office & Images) ---

@@ -92,7 +92,7 @@ export const PDFSecurityTool: React.FC<PDFSecurityToolProps> = ({ mode, onBack, 
       case 'lock':
         return 'Protect & Lock PDF File';
       case 'unlock':
-        return 'Unlock Password-Protected PDF';
+        return 'Unlock Authorized PDF Copy';
       default:
         return 'PDF Security & Watermark';
     }
@@ -105,7 +105,7 @@ export const PDFSecurityTool: React.FC<PDFSecurityToolProps> = ({ mode, onBack, 
       case 'lock':
         return 'Encrypt your PDF document with strong password protection to prevent unauthorized viewing or printing.';
       case 'unlock':
-        return 'Remove password restrictions and security encryption from your PDF document.';
+        return 'Verify your authorized document password in local browser memory to save an unencrypted working PDF copy.';
       default:
         return 'Fast, private client-side security tools for your PDF files.';
     }
@@ -454,24 +454,24 @@ export const PDFSecurityTool: React.FC<PDFSecurityToolProps> = ({ mode, onBack, 
     setSuccessMsg(null);
     setUnlockError(null);
     startProgress({
-      title: 'Unlocking PDF Document',
-      status: 'Decrypting document security permissions...',
-      stage: 'Decryption Processing',
+      title: 'Decrypting Authorized PDF',
+      status: 'Verifying password and preparing working PDF copy...',
+      stage: 'Authorized Local Decryption',
       indeterminate: false
     });
 
     try {
-      updateProgress(40, 'Removing password protections and access restrictions...', 'Decrypting Streams');
+      updateProgress(40, 'Verifying access and preparing working PDF streams...', 'Decrypting Streams');
       const unlockedBytes = await unlockPDF(file, unlockPassword);
 
-      updateProgress(90, 'Building clean decrypted PDF...', 'Finalizing PDF');
+      updateProgress(90, 'Building clean working PDF copy...', 'Finalizing PDF');
       const blob = new Blob([unlockedBytes], { type: 'application/pdf' });
       const cleanName = file.name.replace(/\.pdf$/i, '');
       recordToolConversion('unlock-pdf', file.size);
       downloadBlob(blob, `${cleanName}_unlocked.pdf`);
 
-      setSuccessMsg('PDF successfully unlocked and restrictions removed!');
-      completeProgress('PDF unlocked and downloaded successfully!');
+      setSuccessMsg('Authorized working PDF copy saved successfully!');
+      completeProgress('Working PDF copy created and downloaded!');
     } catch (err: any) {
       console.error('Unlock failed:', err);
       setUnlockError(err?.message || 'Incorrect password or unable to decrypt this file.');
@@ -513,7 +513,7 @@ export const PDFSecurityTool: React.FC<PDFSecurityToolProps> = ({ mode, onBack, 
           <p className="text-xs text-slate-500 mb-6 max-w-sm mx-auto">
             {mode === 'watermark' && 'Select a PDF to stamp customized text or confidential watermarks.'}
             {mode === 'lock' && 'Select a PDF file to encrypt with strong password protection.'}
-            {mode === 'unlock' && 'Select a password-protected PDF to decrypt and remove restrictions.'}
+            {mode === 'unlock' && 'Select a PDF you own to verify your password and save an unencrypted working copy.'}
           </p>
           <label className="inline-flex items-center gap-2 px-6 py-3 rounded-2xl bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-xs shadow-lg shadow-indigo-500/20 cursor-pointer transition-all">
             <Upload className="w-4 h-4" /> Select PDF File
@@ -1077,10 +1077,10 @@ export const PDFSecurityTool: React.FC<PDFSecurityToolProps> = ({ mode, onBack, 
                 </div>
                 <div>
                   <h3 className="text-sm font-extrabold text-slate-900 dark:text-white">
-                    Unlock & Decrypt PDF
+                    Decrypt Authorized PDF
                   </h3>
                   <p className="text-xs text-slate-500">
-                    Remove password restrictions to view, edit, and print freely.
+                    Enter your valid document password to save an unencrypted working copy locally.
                   </p>
                 </div>
               </div>
@@ -1095,14 +1095,14 @@ export const PDFSecurityTool: React.FC<PDFSecurityToolProps> = ({ mode, onBack, 
               <div className="space-y-4">
                 <div>
                   <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">
-                    Document Password (Optional if only permission locked)
+                    Document Open Password (if encrypted with an open password)
                   </label>
                   <div className="relative">
                     <input
                       type={showUnlockPassword ? 'text' : 'password'}
                       value={unlockPassword}
                       onChange={(e) => setUnlockPassword(e.target.value)}
-                      placeholder="Enter password (if required)..."
+                      placeholder="Enter authorized password..."
                       className="w-full px-3.5 py-3 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 font-bold text-xs text-slate-900 dark:text-white outline-none focus:border-indigo-500 pr-10"
                     />
                     <button
@@ -1120,7 +1120,7 @@ export const PDFSecurityTool: React.FC<PDFSecurityToolProps> = ({ mode, onBack, 
                   disabled={isProcessing}
                   className="w-full py-4 rounded-2xl bg-indigo-600 hover:bg-indigo-500 text-white font-extrabold text-xs shadow-lg shadow-indigo-600/20 flex items-center justify-center gap-2 transition-all disabled:opacity-50"
                 >
-                  <Unlock className="w-4 h-4" /> Decrypt & Download Unlocked PDF
+                  <Unlock className="w-4 h-4" /> Decrypt &amp; Save Working Copy
                 </button>
               </div>
             </div>

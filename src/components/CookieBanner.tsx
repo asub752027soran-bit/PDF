@@ -57,19 +57,18 @@ export const CookieBanner: React.FC<CookieBannerProps> = ({ onOpenPage }) => {
             'cookieText',
             'PDF Editfy uses essential browser storage and standard Google AdSense cookies to personalize advertisements, maintain session settings, and analyze anonymous site traffic.'
           )}{' '}
-          {onOpenPage ? (
-            <button
-              type="button"
-              onClick={() => onOpenPage('privacy')}
-              className="text-blue-400 hover:text-blue-300 underline font-medium cursor-pointer"
-            >
-              {t('viewPrivacy', 'Privacy Policy')}
-            </button>
-          ) : (
-            <a href="/privacy" className="text-blue-400 hover:text-blue-300 underline font-medium">
-              {t('viewPrivacy', 'Privacy Policy')}
-            </a>
-          )}
+          <a
+            href="/privacy"
+            onClick={(e) => {
+              if (onOpenPage) {
+                e.preventDefault();
+                onOpenPage('privacy');
+              }
+            }}
+            className="text-blue-400 hover:text-blue-300 underline font-medium"
+          >
+            {t('viewPrivacy', 'Privacy Policy')}
+          </a>
         </p>
 
         <div className="flex items-center justify-end gap-2 pt-1 flex-wrap">
