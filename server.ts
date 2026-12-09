@@ -4,6 +4,7 @@ import fs from 'fs';
 import os from 'os';
 import { generateSitemapXml } from './src/utils/sitemapGenerator';
 import { renderRouteHtml } from './src/utils/ssrHtml';
+import { extractGscVerificationToken } from './src/utils/seo';
 
 const app = express();
 const PORT = 3000;
@@ -393,6 +394,110 @@ app.post('/api/admin/sw', (req, res) => {
   }
 });
 
+// --- Server-Side SEO Config & Google Search Console Meta Injection ---
+interface ServerSeoConfig {
+  gscVerificationCode: string;
+  updatedAt: string | null;
+}
+
+const SEO_CONFIG_PATH = path.join(process.cwd(), '.seo-config.json');
+const SEO_CONFIG_FALLBACK_PATH = path.join(TEMP_DIR, 'seo-config.json');
+
+function readServerSeoConfig(): ServerSeoConfig {
+  const pathsToCheck = [SEO_CONFIG_PATH, SEO_CONFIG_FALLBACK_PATH];
+  for (const candidate of pathsToCheck) {
+    try {
+      if (fs.existsSync(candidate)) {
+        const parsed = JSON.parse(fs.readFileSync(candidate, 'utf-8'));
+        return {
+          gscVerificationCode: extractGscVerificationToken(parsed?.gscVerificationCode || ''),
+          updatedAt: typeof parsed?.updatedAt === 'string' ? parsed.updatedAt : null,
+        };
+      }
+    } catch {
+      // Ignore malformed file and continue to fallback
+    }
+  }
+
+  const envCode = extractGscVerificationToken(process.env.GSC_VERIFICATION_CODE || '');
+  return {
+    gscVerificationCode: envCode,
+    updatedAt: null,
+  };
+}
+
+function writeServerSeoConfig(rawToken: string): ServerSeoConfig {
+  const cleanToken = extractGscVerificationToken(rawToken);
+  const payload: ServerSeoConfig = {
+    gscVerificationCode: cleanToken,
+    updatedAt: new Date().toISOString(),
+  };
+
+  let wrote = false;
+  for (const targetPath of [SEO_CONFIG_PATH, SEO_CONFIG_FALLBACK_PATH]) {
+    try {
+      fs.writeFileSync(targetPath, JSON.stringify(payload, null, 2), 'utf-8');
+      wrote = true;
+      break;
+    } catch {
+      // Try fallback path
+    }
+  }
+
+  if (!wrote) {
+    throw new Error('Unable to persist SEO configuration on server');
+  }
+
+  return payload;
+}
+
+app.get('/api/seo-config', (_req, res) => {
+  const cfg = readServerSeoConfig();
+  res.setHeader('Cache-Control', 'no-store');
+  res.json({
+    ...cfg,
+    active: cfg.gscVerificationCode.length > 0,
+    metaTagHtml: cfg.gscVerificationCode
+      ? `<meta name="google-site-verification" content="${cfg.gscVerificationCode}" />`
+      : '',
+  });
+});
+
+app.post('/api/admin/seo-config', (req, res) => {
+  try {
+    const rawInput =
+      typeof req.body?.gscVerificationCode === 'string'
+        ? req.body.gscVerificationCode
+        : typeof req.body?.rawMetaTag === 'string'
+          ? req.body.rawMetaTag
+          : null;
+
+    if (rawInput === null) {
+      return res.status(400).json({ error: 'gscVerificationCode must be a string' });
+    }
+
+    const trimmed = rawInput.trim();
+    const cleanToken = extractGscVerificationToken(trimmed);
+    if (trimmed.length > 0 && cleanToken.length < 6) {
+      return res.status(400).json({
+        error: 'Could not extract a valid Google verification token. Paste the full <meta name="google-site-verification" content="..." /> tag or the verification token string.',
+      });
+    }
+
+    const saved = writeServerSeoConfig(cleanToken);
+    res.json({
+      success: true,
+      ...saved,
+      active: saved.gscVerificationCode.length > 0,
+      metaTagHtml: saved.gscVerificationCode
+        ? `<meta name="google-site-verification" content="${saved.gscVerificationCode}" />`
+        : '',
+    });
+  } catch (err: any) {
+    res.status(500).json({ error: 'Failed to update SEO configuration', details: err?.message });
+  }
+});
+
 // Dynamic SEO Sitemap.xml
 app.get('/sitemap.xml', (req, res) => {
   res.type('application/xml');
@@ -424,7 +529,10 @@ async function startServer() {
       const indexPath = path.join(distPath, 'index.html');
       if (fs.existsSync(indexPath)) {
         const template = fs.readFileSync(indexPath, 'utf-8');
-        const { html, status } = renderRouteHtml(template, req.path, resolveDomain(req));
+        const seoConfig = readServerSeoConfig();
+        const { html, status } = renderRouteHtml(template, req.path, resolveDomain(req), {
+          gscVerificationCode: seoConfig.gscVerificationCode,
+        });
         res.status(status).setHeader('Content-Type', 'text/html; charset=utf-8').send(html);
       } else {
         res.status(404).send('Build index.html not found. Please run "npm run build" first.');
@@ -454,7 +562,10 @@ async function startServer() {
           const indexHtmlPath = path.join(process.cwd(), 'index.html');
           let template = fs.readFileSync(indexHtmlPath, 'utf-8');
           template = await vite.transformIndexHtml(req.originalUrl, template);
-          const { html, status } = renderRouteHtml(template, req.path, resolveDomain(req));
+          const seoConfig = readServerSeoConfig();
+          const { html, status } = renderRouteHtml(template, req.path, resolveDomain(req), {
+            gscVerificationCode: seoConfig.gscVerificationCode,
+          });
           res.status(status).setHeader('Content-Type', 'text/html; charset=utf-8').send(html);
         } catch (err) {
           next(err);
@@ -468,7 +579,10 @@ async function startServer() {
         const indexPath = path.join(distPath, 'index.html');
         if (fs.existsSync(indexPath)) {
           const template = fs.readFileSync(indexPath, 'utf-8');
-          const { html, status } = renderRouteHtml(template, req.path, resolveDomain(req));
+          const seoConfig = readServerSeoConfig();
+          const { html, status } = renderRouteHtml(template, req.path, resolveDomain(req), {
+            gscVerificationCode: seoConfig.gscVerificationCode,
+          });
           res.status(status).setHeader('Content-Type', 'text/html; charset=utf-8').send(html);
         } else {
           res.status(404).send('Build index.html not found');

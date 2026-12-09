@@ -1,9 +1,10 @@
 import { TOOLS } from '../data/toolsData';
 import { TOOL_SEO_DETAILS } from '../data/toolSeoData';
 import { AdminConfig } from '../types';
+import { extractGscVerificationToken } from './seo';
 
 export type IssueSeverity = 'error' | 'warning' | 'info' | 'pass';
-export type IssueCategory = 'canonical' | 'meta_description' | 'title' | 'json_ld' | 'robots' | 'social' | 'content';
+export type IssueCategory = 'canonical' | 'meta_description' | 'title' | 'json_ld' | 'robots' | 'social' | 'content' | 'verification';
 
 export interface SeoAuditIssue {
   id: string;
@@ -517,6 +518,31 @@ export function auditSinglePage(
       recommendation: 'No changes required.',
       currentValue: robots
     });
+  }
+
+  // 5b. Google Search Console Verification Check (Homepage)
+  if (pageType === 'homepage') {
+    const cleanToken = extractGscVerificationToken(adminConfig.gscVerificationCode);
+    if (!cleanToken) {
+      issues.push({
+        id: 'homepage-gsc-missing',
+        severity: 'warning',
+        category: 'verification',
+        title: 'Google Search Console Ownership Meta Tag Not Set',
+        description: 'No <meta name="google-site-verification"> token is injected yet. Verify site ownership in the Search Console Injection field above to submit your sitemap and resolve indexing warnings.',
+        recommendation: 'Paste your Google Search Console HTML meta tag or verification token into the GSC Meta Tag Injection panel and click "Inject & Publish Meta Tag".'
+      });
+    } else {
+      issues.push({
+        id: 'homepage-gsc-pass',
+        severity: 'pass',
+        category: 'verification',
+        title: 'Google Search Console Meta Tag Active',
+        description: `Ownership verification tag <meta name="google-site-verification" content="${cleanToken}" /> is injected into <head>.`,
+        recommendation: 'Click "Verify" inside Google Search Console HTML Tag method.',
+        currentValue: cleanToken
+      });
+    }
   }
 
   // 6. Content & Rich Details Audit (for tool pages)

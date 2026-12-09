@@ -25,6 +25,42 @@ export interface SeoOptions {
 }
 
 /**
+ * Extracts a clean Google Search Console verification token from either:
+ * - A full HTML meta tag: <meta name="google-site-verification" content="TOKEN" />
+ * - A DNS TXT record string: google-site-verification=TOKEN
+ * - A raw verification token: TOKEN
+ */
+export function extractGscVerificationToken(rawInput?: string): string {
+  if (!rawInput || typeof rawInput !== 'string') return '';
+  let value = rawInput.trim();
+  if (!value) return '';
+
+  // Handle full <meta ... content="..." /> tag paste
+  const quotedContentMatch = value.match(/content\s*=\s*["']([^"']+)["']/i);
+  if (quotedContentMatch && quotedContentMatch[1]) {
+    value = quotedContentMatch[1].trim();
+  } else {
+    const unquotedContentMatch = value.match(/content\s*=\s*([^\s"'<>`]+)/i);
+    if (unquotedContentMatch && unquotedContentMatch[1]) {
+      value = unquotedContentMatch[1].trim();
+    }
+  }
+
+  // Handle DNS TXT record format: google-site-verification=TOKEN
+  if (/^google-site-verification=/i.test(value)) {
+    value = value.replace(/^google-site-verification=/i, '').trim();
+  }
+
+  // Sanitize to safe verification token characters only (prevents broken HTML attributes / XSS)
+  return value.replace(/[^A-Za-z0-9_=-]/g, '');
+}
+
+export function isValidGscToken(rawInput?: string): boolean {
+  const token = extractGscVerificationToken(rawInput);
+  return token.length >= 10 && /^[A-Za-z0-9_=-]+$/.test(token);
+}
+
+/**
  * Updates document head with comprehensive White-Hat SEO tags, canonical URL, Open Graph, Twitter Cards, and Schema.org JSON-LD structured data.
  */
 export function updateSEOMeta(options: SeoOptions) {
@@ -79,9 +115,15 @@ export function updateSEOMeta(options: SeoOptions) {
     setMeta('name', 'twitter:url', canonicalUrl);
   }
 
-  // Google Search Console verification meta if configured
-  if (gscVerificationCode && gscVerificationCode.trim().length > 0) {
-    setMeta('name', 'google-site-verification', gscVerificationCode.trim());
+  // Google Search Console verification meta if configured; cleanly remove if cleared
+  const cleanGscToken = extractGscVerificationToken(gscVerificationCode);
+  if (cleanGscToken.length > 0) {
+    setMeta('name', 'google-site-verification', cleanGscToken);
+  } else {
+    const existingGscEl = document.querySelector('meta[name="google-site-verification"]');
+    if (existingGscEl) {
+      existingGscEl.remove();
+    }
   }
 
   // Canonical Link

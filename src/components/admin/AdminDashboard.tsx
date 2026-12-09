@@ -55,6 +55,7 @@ import {
 import { ActionLogView } from './ActionLogView';
 import { SeoAuditPanel } from './SeoAuditPanel';
 import { CustomAdsPanel } from './CustomAdsPanel';
+import { GscVerificationCard } from './GscVerificationCard';
 
 interface AdminDashboardProps {
   onBack: () => void;
@@ -2320,6 +2321,12 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
       {/* TAB 5: SEO & ANALYTICS */}
       {activeTab === 'seo' && (
         <div className="space-y-6">
+          {/* Dedicated Google Search Console Meta Tag Injection & Indexing Readiness Card */}
+          <GscVerificationCard
+            config={config}
+            onUpdateConfig={onUpdateConfig}
+            showToast={(msg) => setToastMessage(msg)}
+          />
           
           {/* SEO Top Sub-Navigation Bar */}
           <div className="flex items-center gap-2 border-b border-slate-200 dark:border-slate-800 pb-3 overflow-x-auto no-scrollbar">
@@ -2333,9 +2340,6 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
             >
               <Shield className="w-3.5 h-3.5" />
               SEO &amp; Schema Audit Scanner
-              <span className="px-1.5 py-0.2 rounded-full text-[10px] bg-emerald-500 text-white font-extrabold ml-1">
-                98% A+
-              </span>
             </button>
 
             <button
@@ -2347,7 +2351,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
               }`}
             >
               <Globe className="w-3.5 h-3.5" />
-              Google Search Console &amp; Global Meta
+              Global Meta, Sitemap &amp; Analytics
             </button>
 
             <button
@@ -2379,10 +2383,10 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                 <div>
                   <h3 className="font-bold text-sm text-slate-900 dark:text-white flex items-center gap-2">
                     <Globe className="w-4 h-4 text-blue-600" />
-                    Google Search Console, Meta Tags &amp; Analytics
+                    Global Homepage Meta Tags, Sitemap &amp; Analytics
                   </h3>
                   <p className="text-xs text-slate-500">
-                    Manage verification codes, global homepage meta tags, Schema.org configurations, and search visibility
+                    Manage global homepage meta tags, Schema.org configurations, robots policy, and Google Analytics tracking
                   </p>
                 </div>
                 <div className="flex items-center gap-2">
@@ -2405,24 +2409,9 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                 </div>
               </div>
 
-              {/* Section 1: Google Search Console & Global Meta */}
+              {/* Section 1: Global Meta & Analytics */}
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                 <div className="space-y-4">
-                  <div>
-                    <label className="block font-bold text-slate-700 dark:text-slate-300 mb-1">
-                      Google Search Console HTML Verification Code / Tag
-                    </label>
-                    <input
-                      type="text"
-                      value={config.gscVerificationCode || ''}
-                      onChange={(e) => onUpdateConfig({ ...config, gscVerificationCode: e.target.value })}
-                      placeholder="e.g. google-site-verification code string"
-                      className="w-full px-3 py-2 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-white border border-slate-200 dark:border-slate-700 rounded-xl outline-none focus:ring-2 focus:ring-blue-500 font-mono"
-                    />
-                    <p className="text-[11px] text-slate-400 mt-1">
-                      Injected dynamically into &lt;head&gt; as &lt;meta name="google-site-verification" content="..." /&gt;
-                    </p>
-                  </div>
 
                   <div>
                     <label className="block font-bold text-slate-700 dark:text-slate-300 mb-1">

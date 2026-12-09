@@ -52,7 +52,7 @@ import { FAQ_ITEMS } from './data/faqData';
 import { CategoryType, AdminConfig } from './types';
 import { LanguageCode } from './data/translations';
 import { useLanguage } from './lib/LanguageContext';
-import { updateSEOMeta } from './utils/seo';
+import { updateSEOMeta, extractGscVerificationToken } from './utils/seo';
 import { Megaphone, AlertTriangle } from 'lucide-react';
 import { GlobalDropZone } from './components/common/GlobalDropZone';
 import { GlobalProgressBar } from './components/common/GlobalProgressBar';
@@ -115,6 +115,13 @@ export default function App() {
 
   // Single Admin State & Config
   const [adminConfig, setAdminConfig] = useState<AdminConfig>(() => {
+    const ssrGscToken =
+      typeof document !== 'undefined'
+        ? extractGscVerificationToken(
+            document.querySelector('meta[name="google-site-verification"]')?.getAttribute('content') || ''
+          )
+        : '';
+
     try {
       const saved = localStorage.getItem('pdfeditfy_admin_config');
       const migratedToAdSense = localStorage.getItem('pdfeditfy_adsense_mode_v2') === '1';
@@ -134,6 +141,7 @@ export default function App() {
         const nextConfig: AdminConfig = {
           ...DEFAULT_ADMIN_CONFIG,
           ...parsed,
+          gscVerificationCode: ssrGscToken || parsed.gscVerificationCode || '',
           adsEnabled: parsed.adsEnabled !== undefined ? parsed.adsEnabled : true,
           ezoicEnabled: resolvedEzoicEnabled,
           adServingMode: resolvedMode,
@@ -144,11 +152,49 @@ export default function App() {
         return nextConfig;
       }
       localStorage.setItem('pdfeditfy_adsense_mode_v2', '1');
-      return { ...DEFAULT_ADMIN_CONFIG, adsEnabled: true, ezoicEnabled: false };
+      return {
+        ...DEFAULT_ADMIN_CONFIG,
+        gscVerificationCode: ssrGscToken,
+        adsEnabled: true,
+        ezoicEnabled: false,
+      };
     } catch {
-      return { ...DEFAULT_ADMIN_CONFIG, adsEnabled: true, ezoicEnabled: false };
+      return {
+        ...DEFAULT_ADMIN_CONFIG,
+        gscVerificationCode: ssrGscToken,
+        adsEnabled: true,
+        ezoicEnabled: false,
+      };
     }
   });
+
+  // Sync Google Search Console verification code from server-side config on mount
+  useEffect(() => {
+    let active = true;
+    fetch('/api/seo-config', { cache: 'no-store' })
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (!active || !data || typeof data.gscVerificationCode !== 'string') return;
+        const srvToken = extractGscVerificationToken(data.gscVerificationCode);
+        setAdminConfig((prev) => {
+          const prevToken = extractGscVerificationToken(prev.gscVerificationCode);
+          if (srvToken === prevToken) return prev;
+          const next = { ...prev, gscVerificationCode: srvToken };
+          try {
+            localStorage.setItem('pdfeditfy_admin_config', JSON.stringify(next));
+          } catch {
+            // Ignore storage errors
+          }
+          return next;
+        });
+      })
+      .catch(() => {
+        // Ignore network errors during initial SEO sync
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
 
   const [isAdminLoggedIn, setIsAdminLoggedIn] = useState<boolean>(() => {
     return sessionStorage.getItem('pdfeditfy_admin_authed') === 'true';
@@ -403,7 +449,7 @@ export default function App() {
   >('overview');
 
   // Admin login trigger
-  const handleOpenAdminConsole = (targetTab?: string) => {
+  const handleOpenAdminConsole = useCallback((targetTab?: string) => {
     if (targetTab) {
       setAdminInitialTab(targetTab as any);
     }
@@ -415,7 +461,7 @@ export default function App() {
     } else {
       setShowAdminLogin(true);
     }
-  };
+  }, [isAdminLoggedIn]);
 
   const handleAdminLoginSuccess = () => {
     setIsAdminLoggedIn(true);
@@ -626,6 +672,7 @@ export default function App() {
   }, []);
 
   // Global keyboard shortcuts for productivity:
+  // - Ctrl+Shift+7 / Cmd+Shift+7: Open Admin Console
   // - Ctrl+K / Cmd+K (or '/' outside inputs): Open Quick Tool Search
   // - Esc: Close active search/modal, blur input or clear homepage filter, or go home / clear current tool
   useEffect(() => {
@@ -636,6 +683,19 @@ export default function App() {
     };
 
     const handleGlobalKeyDown = (e: KeyboardEvent) => {
+      // Ctrl+Shift+7 (or Cmd+Shift+7) opens the Admin Console
+      if (
+        (e.ctrlKey || e.metaKey) &&
+        e.shiftKey &&
+        !e.altKey &&
+        (e.code === 'Digit7' || e.key === '7' || e.key === '&')
+      ) {
+        e.preventDefault();
+        setIsSearchOpen(false);
+        handleOpenAdminConsole();
+        return;
+      }
+
       // Ctrl+K or Cmd+K opens/toggles quick tool search from anywhere
       if ((e.ctrlKey || e.metaKey) && !e.altKey && e.key.toLowerCase() === 'k') {
         e.preventDefault();
@@ -706,6 +766,7 @@ export default function App() {
     currentCategory,
     disabledToolNotice,
     handleGoHome,
+    handleOpenAdminConsole,
   ]);
 
   return (

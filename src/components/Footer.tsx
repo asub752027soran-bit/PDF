@@ -91,7 +91,7 @@ export const Footer: React.FC<FooterProps> = ({
             <p className="text-xs text-slate-400 leading-relaxed max-w-sm">
               {t('footerBrandDesc')}
             </p>
-            <div className="pt-2 text-[11px] text-slate-500">
+            <div className="pt-1 text-[11px] text-slate-500">
               {t('footerTrademarks')}
             </div>
           </div>

@@ -452,6 +452,7 @@ export const SeoAuditPanel: React.FC<SeoAuditPanelProps> = ({
               <option value="json_ld">JSON-LD Schema Diagnostics</option>
               <option value="title">Title Tag Diagnostics</option>
               <option value="robots">Robots &amp; Indexability</option>
+              <option value="verification">Search Console &amp; Ownership</option>
               <option value="content">Content &amp; Rich FAQs</option>
             </select>
           </div>
@@ -900,7 +901,7 @@ export const SeoAuditPanel: React.FC<SeoAuditPanelProps> = ({
                     <button
                       onClick={() =>
                         handleCopy(
-                          `<title>${inspectingPage.title}</title>\n<meta name="description" content="${inspectingPage.description}" />\n<link rel="canonical" href="${inspectingPage.canonicalUrl}" />\n<meta name="robots" content="${inspectingPage.robots}" />\n<meta property="og:title" content="${inspectingPage.title}" />\n<meta property="og:description" content="${inspectingPage.description}" />\n<meta property="og:url" content="${inspectingPage.canonicalUrl}" />\n<meta property="og:image" content="https://pdfeditfy.com/icon-512x512.png" />\n<meta name="twitter:card" content="summary_large_image" />`,
+                          `<title>${inspectingPage.title}</title>\n<meta name="description" content="${inspectingPage.description}" />\n<link rel="canonical" href="${inspectingPage.canonicalUrl}" />\n<meta name="robots" content="${inspectingPage.robots}" />${config.gscVerificationCode ? `\n<meta name="google-site-verification" content="${config.gscVerificationCode}" />` : ''}\n<meta property="og:title" content="${inspectingPage.title}" />\n<meta property="og:description" content="${inspectingPage.description}" />\n<meta property="og:url" content="${inspectingPage.canonicalUrl}" />\n<meta property="og:image" content="https://pdfeditfy.com/icon-512x512.png" />\n<meta name="twitter:card" content="summary_large_image" />`,
                           'head-html'
                         )
                       }
@@ -918,6 +919,9 @@ export const SeoAuditPanel: React.FC<SeoAuditPanelProps> = ({
                     <div className="pt-2"><span className="text-slate-500">&lt;!-- Meta Description &amp; Robots --&gt;</span></div>
                     <div><span className="text-blue-400">&lt;meta</span> <span className="text-purple-400">name=</span><span className="text-emerald-300">"description"</span> <span className="text-purple-400">content=</span><span className="text-amber-200">"{inspectingPage.description}"</span> <span className="text-blue-400">/&gt;</span></div>
                     <div><span className="text-blue-400">&lt;meta</span> <span className="text-purple-400">name=</span><span className="text-emerald-300">"robots"</span> <span className="text-purple-400">content=</span><span className="text-amber-200">"{inspectingPage.robots}"</span> <span className="text-blue-400">/&gt;</span></div>
+                    {config.gscVerificationCode && (
+                      <div><span className="text-blue-400">&lt;meta</span> <span className="text-purple-400">name=</span><span className="text-emerald-300">"google-site-verification"</span> <span className="text-purple-400">content=</span><span className="text-amber-200">"{config.gscVerificationCode}"</span> <span className="text-blue-400">/&gt;</span></div>
+                    )}
                     
                     <div className="pt-2"><span className="text-slate-500">&lt;!-- Canonical Link Tag --&gt;</span></div>
                     <div><span className="text-blue-400">&lt;link</span> <span className="text-purple-400">rel=</span><span className="text-emerald-300">"canonical"</span> <span className="text-purple-400">href=</span><span className="text-amber-200">"{inspectingPage.canonicalUrl}"</span> <span className="text-blue-400">/&gt;</span></div>

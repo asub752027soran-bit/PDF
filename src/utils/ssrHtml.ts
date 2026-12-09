@@ -2,6 +2,7 @@ import { TOOLS } from '../data/toolsData';
 import { TOOL_SEO_DETAILS } from '../data/toolSeoData';
 import { BLOG_POSTS } from '../data/blogData';
 import { FAQ_ITEMS } from '../data/faqData';
+import { extractGscVerificationToken } from './seo';
 
 function escapeHtml(str: string): string {
   return String(str)
@@ -465,6 +466,7 @@ function replaceMetaAndRoot(
     canonicalUrl: string;
     ogType?: 'website' | 'article';
     noindex?: boolean;
+    gscVerificationCode?: string;
     rootHtml: string;
   }
 ): string {
@@ -477,6 +479,9 @@ function replaceMetaAndRoot(
     : 'index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1';
 
   let out = baseHtml;
+  // Remove any previously injected google-site-verification meta tag before injecting current one
+  out = out.replace(/<meta\s+name=["']google-site-verification["']\s+content=["'][^"']*["']\s*\/?>\s*/gi, '');
+
   out = out.replace(/<title>[\s\S]*?<\/title>/i, `<title>${escapeHtml(opts.title)}</title>`);
   out = out.replace(
     /<meta\s+name="title"\s+content="[^"]*"\s*\/?>/i,
@@ -490,6 +495,20 @@ function replaceMetaAndRoot(
     /<meta\s+name="robots"\s+content="[^"]*"\s*\/?>/i,
     `<meta name="robots" content="${robots}" />`
   );
+
+  const cleanGscToken = extractGscVerificationToken(opts.gscVerificationCode);
+  if (cleanGscToken.length > 0) {
+    const gscTag = `<meta name="google-site-verification" content="${escapeAttr(cleanGscToken)}" />`;
+    if (/<meta\s+name="robots"\s+content="[^"]*"\s*\/?>/i.test(out)) {
+      out = out.replace(
+        /(<meta\s+name="robots"\s+content="[^"]*"\s*\/?>)/i,
+        `$1\n    ${gscTag}`
+      );
+    } else if (/<\/head>/i.test(out)) {
+      out = out.replace(/<\/head>/i, `  ${gscTag}\n  </head>`);
+    }
+  }
+
   out = out.replace(
     /<link\s+rel="canonical"\s+href="[^"]*"\s*\/?>/i,
     `<link rel="canonical" href="${safeUrl}" />`
@@ -552,11 +571,13 @@ function resolveToolIdFromCandidate(candidate: string): string | null {
 export function renderRouteHtml(
   baseHtml: string,
   requestPath: string,
-  domain = 'https://pdfeditfy.com'
+  domain = 'https://pdfeditfy.com',
+  options?: { gscVerificationCode?: string }
 ): { html: string; status: number } {
   const cleanOrigin = domain.replace(/\/$/, '');
   const normalizedPath = (requestPath || '/').split('?')[0].replace(/\/+$/, '') || '/';
   const slug = normalizedPath.replace(/^\//, '').toLowerCase();
+  const gscVerificationCode = options?.gscVerificationCode;
 
   // Homepage
   if (!slug) {
@@ -567,6 +588,7 @@ export function renderRouteHtml(
         description:
           'Edit, convert, compress, merge, split, OCR, and manage PDF files online with PDF Editfy. Fast, private client-side PDF & document tools.',
         canonicalUrl: `${cleanOrigin}/`,
+        gscVerificationCode,
         rootHtml: buildHomepageContent(),
       }),
     };
@@ -581,6 +603,7 @@ export function renderRouteHtml(
         description:
           'In-depth guides on PDF compression, PDF-to-Word conversion, OCR text extraction, GST invoicing, favicon SEO, and browser privacy.',
         canonicalUrl: `${cleanOrigin}/blog`,
+        gscVerificationCode,
         rootHtml: buildBlogIndexContent(),
       }),
     };
@@ -598,6 +621,7 @@ export function renderRouteHtml(
           description: post.summary,
           canonicalUrl: `${cleanOrigin}/blog/${post.slug}`,
           ogType: 'article',
+          gscVerificationCode,
           rootHtml: articleHtml,
         }),
       };
@@ -613,6 +637,7 @@ export function renderRouteHtml(
         title: staticPage.title,
         description: staticPage.desc,
         canonicalUrl: `${cleanOrigin}/${slug}`,
+        gscVerificationCode,
         rootHtml: staticPage.body,
       }),
     };
@@ -632,6 +657,7 @@ export function renderRouteHtml(
           title: tool.seoTitle || `${tool.name} – PDF Editfy`,
           description: tool.seoDescription || detail?.shortIntro || tool.description,
           canonicalUrl: `${cleanOrigin}/tool/${tool.id}`,
+          gscVerificationCode,
           rootHtml: toolHtml,
         }),
       };
@@ -647,6 +673,7 @@ export function renderRouteHtml(
         description: 'PDF Editfy Administrator Dashboard',
         canonicalUrl: `${cleanOrigin}/`,
         noindex: true,
+        gscVerificationCode,
         rootHtml: buildHomepageContent(),
       }),
     };
@@ -666,6 +693,7 @@ export function renderRouteHtml(
         title: 'Image to Short URL & Base64 Converter – PDF Editfy',
         description: 'View and share compact image links and QR codes on PDF Editfy.',
         canonicalUrl: `${cleanOrigin}/tool/image-to-url`,
+        gscVerificationCode,
         rootHtml: imgTool,
       }),
     };
@@ -679,6 +707,7 @@ export function renderRouteHtml(
       description: 'The requested page or tool does not exist on PDF Editfy.',
       canonicalUrl: `${cleanOrigin}/`,
       noindex: true,
+      gscVerificationCode,
       rootHtml: buildHomepageContent(),
     }),
   };

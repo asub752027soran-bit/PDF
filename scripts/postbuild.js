@@ -129,9 +129,24 @@ if (fs.existsSync(distDir)) {
       const baseTemplate = fs.readFileSync(distIndexPath, 'utf-8');
       const routes = getPrerenderRoutes();
 
+      let gscVerificationCode = process.env.GSC_VERIFICATION_CODE || '';
+      const seoConfigPath = path.join(projectRoot, '.seo-config.json');
+      if (fs.existsSync(seoConfigPath)) {
+        try {
+          const savedSeoCfg = JSON.parse(fs.readFileSync(seoConfigPath, 'utf-8'));
+          if (typeof savedSeoCfg?.gscVerificationCode === 'string') {
+            gscVerificationCode = savedSeoCfg.gscVerificationCode;
+          }
+        } catch {
+          // Ignore malformed .seo-config.json during postbuild
+        }
+      }
+
       let renderedCount = 0;
       for (const route of routes) {
-        const { html } = renderRouteHtml(baseTemplate, route, 'https://pdfeditfy.com');
+        const { html } = renderRouteHtml(baseTemplate, route, 'https://pdfeditfy.com', {
+          gscVerificationCode,
+        });
         if (route === '/') {
           fs.writeFileSync(distIndexPath, html, 'utf-8');
         } else {
