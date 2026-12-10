@@ -99,7 +99,7 @@ const DEFAULT_ADMIN_CONFIG: AdminConfig = {
   analyticsEnabled: true,
   gaTrackingId: 'G-PDFEDITFY01',
   maxUploadSizeMB: 100,
-  gscVerificationCode: '',
+  gscVerificationCode: 'EtKQJ-6YVmdMT4m0qjezp_tsNZQozlZPRjZ1PNF6pE0',
   toolSeoOverrides: {},
 };
 
@@ -141,7 +141,8 @@ export default function App() {
         const nextConfig: AdminConfig = {
           ...DEFAULT_ADMIN_CONFIG,
           ...parsed,
-          gscVerificationCode: ssrGscToken || parsed.gscVerificationCode || '',
+          gscVerificationCode:
+            ssrGscToken || parsed.gscVerificationCode || DEFAULT_ADMIN_CONFIG.gscVerificationCode,
           adsEnabled: parsed.adsEnabled !== undefined ? parsed.adsEnabled : true,
           ezoicEnabled: resolvedEzoicEnabled,
           adServingMode: resolvedMode,

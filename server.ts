@@ -408,6 +408,7 @@ interface ServerSeoConfig {
   updatedAt: string | null;
 }
 
+const DEFAULT_GSC_VERIFICATION_CODE = 'EtKQJ-6YVmdMT4m0qjezp_tsNZQozlZPRjZ1PNF6pE0';
 const SEO_CONFIG_PATH = path.join(process.cwd(), '.seo-config.json');
 const SEO_CONFIG_FALLBACK_PATH = path.join(TEMP_DIR, 'seo-config.json');
 
@@ -427,7 +428,9 @@ function readServerSeoConfig(): ServerSeoConfig {
     }
   }
 
-  const envCode = extractGscVerificationToken(process.env.GSC_VERIFICATION_CODE || '');
+  const envCode = extractGscVerificationToken(
+    process.env.GSC_VERIFICATION_CODE || DEFAULT_GSC_VERIFICATION_CODE
+  );
   return {
     gscVerificationCode: envCode,
     updatedAt: null,

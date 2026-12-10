@@ -129,7 +129,8 @@ if (fs.existsSync(distDir)) {
       const baseTemplate = fs.readFileSync(distIndexPath, 'utf-8');
       const routes = getPrerenderRoutes();
 
-      let gscVerificationCode = process.env.GSC_VERIFICATION_CODE || '';
+      let gscVerificationCode =
+        process.env.GSC_VERIFICATION_CODE || 'EtKQJ-6YVmdMT4m0qjezp_tsNZQozlZPRjZ1PNF6pE0';
       const seoConfigPath = path.join(projectRoot, '.seo-config.json');
       if (fs.existsSync(seoConfigPath)) {
         try {
