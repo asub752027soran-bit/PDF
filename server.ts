@@ -30,13 +30,21 @@ if (!fs.existsSync(TEMP_DIR)) {
 const CLEANUP_INTERVAL = 10 * 60 * 1000; // 10 minutes
 setInterval(() => {
   try {
+    if (!fs.existsSync(TEMP_DIR)) return;
     const now = Date.now();
-    const files = fs.readdirSync(TEMP_DIR);
-    for (const file of files) {
-      const filePath = path.join(TEMP_DIR, file);
-      const stats = fs.statSync(filePath);
-      if (now - stats.mtimeMs > 15 * 60 * 1000) {
-        fs.unlinkSync(filePath);
+    const entries = fs.readdirSync(TEMP_DIR, { withFileTypes: true });
+    for (const entry of entries) {
+      if (entry.isDirectory()) continue;
+      const filePath = path.join(TEMP_DIR, entry.name);
+      try {
+        const stats = fs.statSync(filePath);
+        if (stats.isFile() && now - stats.mtimeMs > 15 * 60 * 1000) {
+          fs.unlinkSync(filePath);
+        }
+      } catch (fileErr: any) {
+        if (fileErr?.code !== 'ENOENT') {
+          console.error(`Error cleaning up temp file ${entry.name}:`, fileErr);
+        }
       }
     }
   } catch (err) {
