@@ -47,6 +47,16 @@ const HOMEPAGE_FAQS = [
       'Yes. You can add company logos, seller and buyer GSTINs, itemized HSN/SAC rows, quantities, units, and CGST/SGST percentages. The tool calculates taxable amounts, round-off, grand total, and Amount in Words before exporting an A4 print-ready PDF.',
   },
   {
+    question: 'How do I fit an ID photo or PDF under strict 50KB, 500KB, or 2MB portal caps?',
+    answer:
+      'For PDFs, extract only required pages via Split PDF first and run Compress PDF (Recommended or Extreme). For photos, crop and scale pixels in Resize & Crop Images before dialing quality in Compress Images.',
+  },
+  {
+    question: 'Can I unlock an encrypted bank statement to merge it with other PDFs?',
+    answer:
+      'Yes. Open Unlock PDF, enter your legitimate authorized document password inside your browser memory to save an unencrypted working copy, then merge or convert it cleanly.',
+  },
+  {
     question: 'How are the tools ordered in the main workspace?',
     answer:
       'Tools can be sorted by Most Used so your frequent PDF, conversion, and image tools stay right at the top, or switched anytime to Category Order and A–Z sorting.',
@@ -106,7 +116,7 @@ export const HomeEditorialSection: React.FC<HomeEditorialSectionProps> = ({
             Complete Online PDF, Office &amp; Image Processing Workstation
           </h2>
           <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
-            PDF Editfy brings together 26 focused browser utilities built for students, freelancers,
+            PDF Editfy brings together 28 focused browser utilities built for students, freelancers,
             accountants, and office teams who need fast document turnaround without desktop software
             installations or subscription paywalls. Every tool is engineered for predictable layout
             fidelity across contracts, tax invoices, scanned forms, spreadsheets, and web graphics.
@@ -117,6 +127,9 @@ export const HomeEditorialSection: React.FC<HomeEditorialSectionProps> = ({
             recognition, and pixel restoration locally in your browser runtime. Whether you are merging
             client agreements, shrinking attachments for a strict portal limit, restoring faded family
             photographs, or generating Google Search-compliant favicons, your workflow stays private and instant.
+          </p>
+          <p className="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">
+            Every tool page includes step-by-step instructions, real-world use cases, format compatibility notes, and practical troubleshooting tips reviewed by our editorial and engineering team.
           </p>
         </div>
 

@@ -75,6 +75,52 @@ function renderStructuredArticle(markdown: string): React.ReactNode[] {
 
     const lines = block.split('\n').map((l) => l.trim()).filter(Boolean);
 
+    // Markdown pipe table
+    if (
+      lines.length >= 2 &&
+      lines[0].startsWith('|') &&
+      lines[0].endsWith('|') &&
+      /^\|[\s:-]+\|/.test(lines[1])
+    ) {
+      const parseRow = (rowLine: string) =>
+        rowLine
+          .replace(/^\|/, '')
+          .replace(/\|$/, '')
+          .split('|')
+          .map((cell) => cell.trim());
+
+      const headers = parseRow(lines[0]);
+      const dataRows = lines.slice(2).map(parseRow);
+
+      elements.push(
+        <div key={idx} className="overflow-x-auto my-4 rounded-xl border border-slate-200 dark:border-slate-700/80">
+          <table className="w-full text-left border-collapse text-xs">
+            <thead className="bg-slate-50 dark:bg-slate-800/80 border-b border-slate-200 dark:border-slate-700">
+              <tr>
+                {headers.map((h, hIdx) => (
+                  <th key={hIdx} className="py-2.5 px-3 font-bold text-slate-900 dark:text-white whitespace-nowrap">
+                    {renderInlineFormatting(h)}
+                  </th>
+                ))}
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-slate-100 dark:divide-slate-800/80">
+              {dataRows.map((row, rIdx) => (
+                <tr key={rIdx} className="hover:bg-slate-50/70 dark:hover:bg-slate-800/40">
+                  {row.map((cell, cIdx) => (
+                    <td key={cIdx} className="py-2.5 px-3 text-slate-700 dark:text-slate-300 leading-relaxed">
+                      {renderInlineFormatting(cell)}
+                    </td>
+                  ))}
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      );
+      return;
+    }
+
     // Bullet list
     if (lines.every((l) => l.startsWith('- '))) {
       elements.push(
@@ -179,6 +225,34 @@ function resolveRecommendedTool(post: BlogPost): { id: string; label: string; de
       desc: 'Extract structured table data from PDF reports into XLSX and CSV.',
     };
   }
+  if (slug.includes('merge') || slug.includes('split') || slug.includes('packets')) {
+    return {
+      id: 'merge-pdf',
+      label: 'Open Merge PDF',
+      desc: 'Combine, reorder, or split PDF packets cleanly inside your browser.',
+    };
+  }
+  if (slug.includes('kilobyte') || slug.includes('dpi') || slug.includes('50kb')) {
+    return {
+      id: 'image-compressor',
+      label: 'Open Image Compressor',
+      desc: 'Resize dimensions and tune JPG/PNG kilobyte output cleanly for portal forms.',
+    };
+  }
+  if (slug.includes('word-excel-powerpoint') || slug.includes('broken-margins')) {
+    return {
+      id: 'word-to-pdf',
+      label: 'Open Word to PDF',
+      desc: 'Lock Word, spreadsheet, and presentation formatting into portable PDFs.',
+    };
+  }
+  if (slug.includes('metadata') || slug.includes('vector')) {
+    return {
+      id: 'organize-pdf',
+      label: 'Open Organize PDF',
+      desc: 'Inspect, rotate, and rearrange native PDF pages without losing quality.',
+    };
+  }
   return {
     id: 'edit-pdf',
     label: 'Open PDF Editor',
@@ -274,15 +348,18 @@ export const BlogPage: React.FC<BlogPageProps> = ({
       {!selectedPost ? (
         <div className="space-y-6">
           {/* Intro Editorial Banner */}
-          <div className="bg-white dark:bg-slate-900 rounded-2xl p-6 border border-slate-200 dark:border-slate-800 shadow-xs space-y-2">
+          <div className="bg-white dark:bg-slate-900 rounded-2xl p-6 border border-slate-200 dark:border-slate-800 shadow-xs space-y-3">
             <h1 className="text-xl sm:text-2xl font-extrabold text-slate-900 dark:text-white">
               Practical Document, PDF &amp; Image Guides
             </h1>
             <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed max-w-3xl">
-              Explore clear, step-by-step tutorials written by our engineering and editorial team. Learn how to shrink heavy PDFs without hurting typography, recover text from scanned pages with OCR, verify GST billing calculations, and optimize web graphics.
+              Explore technical, hands-on tutorials written and reviewed by our engineering and editorial team. Every guide explains exact file-format trade-offs, step-by-step browser workflows, and real troubleshooting solutions for PDF compression, OCR scanning, GST billing, Office conversion, and web graphics.
+            </p>
+            <p className="text-[11px] text-slate-500 dark:text-slate-400">
+              Editorial Standard: All guides are tested directly against current PDF, Open XML, and browser Canvas behaviors and periodically updated for accuracy.
             </p>
             {/* Category Filter Buttons */}
-            <div className="flex flex-wrap gap-2 pt-3">
+            <div className="flex flex-wrap gap-2 pt-2">
               {categories.map((cat) => (
                 <button
                   key={cat}

@@ -231,16 +231,19 @@ export const CompliancePages: React.FC<CompliancePagesProps> = ({ page, onBack, 
             <section className="space-y-3 pt-2">
               <h2 className="text-base font-bold text-slate-900 dark:text-white">What Makes PDF Editfy Unique?</h2>
               <ul className="list-disc pl-5 space-y-2">
-                <li><strong>Comprehensive Tool Arsenal:</strong> 26+ specialized utilities covering PDF editing, page reordering, compression, Word/Excel/PowerPoint conversions, OCR text extraction, GST tax invoicing, photo restoration, watermark protection, and password locking.</li>
+                <li><strong>Comprehensive Tool Arsenal:</strong> 28 specialized utilities covering PDF editing, page reordering, compression, Word/Excel/PowerPoint conversions, OCR text extraction, GST tax invoicing, photo restoration, watermark protection, and password locking.</li>
                 <li><strong>Uncompromising Visual Fidelity:</strong> Intelligent compression and vector rendering ensure your exported documents retain sharp text, accurate fonts, and pristine table geometry.</li>
                 <li><strong>Mobile &amp; Desktop Optimized:</strong> Fully responsive interface that works identically on smartphones, tablets, Chromebooks, laptops, and ultra-wide desktop monitors.</li>
               </ul>
             </section>
 
             <section className="space-y-3 pt-2 border-t border-slate-200 dark:border-slate-800">
-              <h2 className="text-base font-bold text-slate-900 dark:text-white">Editorial &amp; Engineering Standards</h2>
+              <h2 className="text-base font-bold text-slate-900 dark:text-white">Editorial, Testing &amp; Engineering Standards</h2>
               <p>
-                Our engineering team continuously updates our tool suites and Knowledge Hub tutorials to ensure compatibility with modern PDF 2.0 specifications, Office Open XML standards, and modern image formats (including AVIF and WebP).
+                Our engineering and editorial team continuously tests our utilities and Knowledge Hub tutorials against current PDF 2.0 specifications, Office Open XML (DOCX/XLSX/PPTX) layouts, Tesseract OCR language models, and modern image codecs (WebP, PNG, AVIF, and multi-layer ICO).
+              </p>
+              <p>
+                Every workflow guide published in our Knowledge Hub is written from hands-on testing with real documents, reviewed for technical accuracy—including honest discussion of format trade-offs and browser memory limits—and updated when browser standards evolve.
               </p>
               <div className="p-4 rounded-xl bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700 space-y-1">
                 <p className="font-semibold text-slate-900 dark:text-white">Publisher &amp; Operator Information</p>

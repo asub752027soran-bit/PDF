@@ -12,7 +12,10 @@ import {
   Layers,
   FileText,
   Eye,
-  X
+  X,
+  Briefcase,
+  Lightbulb,
+  Info
 } from 'lucide-react';
 import { TOOL_SEO_DETAILS } from '../../data/toolSeoData';
 import { TOOLS } from '../../data/toolsData';
@@ -372,20 +375,24 @@ export const ToolPageLayout: React.FC<ToolPageLayoutProps> = ({
           {/* EDITORIAL OVERVIEW & HOW IT WORKS */}
           <section aria-label="How to use instructions" className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-6 sm:p-8 space-y-6 shadow-xs">
             {seoDetail?.fullDescription && (
-              <div className="space-y-2 border-b border-slate-100 dark:border-slate-800 pb-5">
+              <div className="space-y-3 border-b border-slate-100 dark:border-slate-800 pb-5">
                 <h2 className="text-base sm:text-lg font-bold text-slate-900 dark:text-white">
                   About {tool.name}
                 </h2>
-                <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
-                  {seoDetail.fullDescription}
-                </p>
+                {seoDetail.fullDescription
+                  .split(/\n\s*\n/)
+                  .map((para, pIdx) => (
+                    <p key={pIdx} className="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+                      {para.trim()}
+                    </p>
+                  ))}
               </div>
             )}
 
             <div className="flex items-center gap-2 border-b border-slate-100 dark:border-slate-800 pb-4">
               <Sparkles className="w-5 h-5 text-blue-600" />
               <h2 className="text-base sm:text-lg font-bold text-slate-900 dark:text-white">
-                How to Use {tool.name} in 4 Simple Steps
+                How to Use {tool.name} in {howToSteps.length} Simple Steps
               </h2>
             </div>
 
@@ -408,6 +415,64 @@ export const ToolPageLayout: React.FC<ToolPageLayoutProps> = ({
               ))}
             </div>
           </section>
+
+          {/* REAL-WORLD USE CASES & PRO TIPS */}
+          {(seoDetail?.useCases?.length || seoDetail?.proTips?.length || seoDetail?.technicalNotes) && (
+            <section aria-label="Practical applications and expert tips" className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-6 sm:p-8 space-y-6 shadow-xs">
+              {seoDetail?.useCases && seoDetail.useCases.length > 0 && (
+                <div className="space-y-4">
+                  <div className="flex items-center gap-2 border-b border-slate-100 dark:border-slate-800 pb-3">
+                    <Briefcase className="w-5 h-5 text-blue-600" />
+                    <h2 className="text-base sm:text-lg font-bold text-slate-900 dark:text-white">
+                      Common Real-World Uses for {tool.name}
+                    </h2>
+                  </div>
+                  <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                    {seoDetail.useCases.map((uc, idx) => (
+                      <div
+                        key={idx}
+                        className="p-4 rounded-xl bg-slate-50 dark:bg-slate-800/50 border border-slate-200/70 dark:border-slate-700/70 space-y-1.5"
+                      >
+                        <h3 className="font-bold text-xs sm:text-sm text-slate-900 dark:text-white">
+                          {uc.title}
+                        </h3>
+                        <p className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
+                          {uc.detail}
+                        </p>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+
+              {seoDetail?.proTips && seoDetail.proTips.length > 0 && (
+                <div className="space-y-3 pt-2 border-t border-slate-100 dark:border-slate-800">
+                  <h2 className="text-sm sm:text-base font-bold text-slate-900 dark:text-white flex items-center gap-2">
+                    <Lightbulb className="w-4 h-4 text-amber-500" />
+                    <span>Best Practices &amp; Quality Tips</span>
+                  </h2>
+                  <ul className="space-y-2 text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+                    {seoDetail.proTips.map((tip, idx) => (
+                      <li key={idx} className="flex items-start gap-2.5">
+                        <span className="w-1.5 h-1.5 rounded-full bg-amber-500 mt-2 shrink-0" />
+                        <span>{tip}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              )}
+
+              {seoDetail?.technicalNotes && (
+                <div className="p-4 rounded-xl bg-blue-50/70 dark:bg-blue-950/30 border border-blue-200/70 dark:border-blue-900/60 flex items-start gap-3">
+                  <Info className="w-4 h-4 text-blue-600 dark:text-blue-400 shrink-0 mt-0.5" />
+                  <div className="text-xs text-slate-700 dark:text-slate-300 leading-relaxed">
+                    <strong className="text-slate-900 dark:text-white">Technical Scope &amp; Compatibility:</strong>{' '}
+                    {seoDetail.technicalNotes}
+                  </div>
+                </div>
+              )}
+            </section>
+          )}
 
           {/* SPECIFICATIONS & PRIVACY COMMITMENT */}
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
