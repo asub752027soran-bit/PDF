@@ -231,7 +231,7 @@ export const CompliancePages: React.FC<CompliancePagesProps> = ({ page, onBack, 
             <section className="space-y-3 pt-2">
               <h2 className="text-base font-bold text-slate-900 dark:text-white">What Makes PDF Editfy Unique?</h2>
               <ul className="list-disc pl-5 space-y-2">
-                <li><strong>Comprehensive Tool Arsenal:</strong> 28 specialized utilities covering PDF editing, page reordering, compression, Word/Excel/PowerPoint conversions, OCR text extraction, GST tax invoicing, photo restoration, watermark protection, and password locking.</li>
+                <li><strong>Comprehensive Tool Arsenal:</strong> 36 simple and advanced utilities covering PDF editing, page numbering, cropping, N-Up booklets, Bates stamping, grayscale flattening, compression, Word/Excel/PowerPoint conversions, OCR text extraction, GST tax invoicing, photo restoration, watermark protection, and password locking.</li>
                 <li><strong>Uncompromising Visual Fidelity:</strong> Intelligent compression and vector rendering ensure your exported documents retain sharp text, accurate fonts, and pristine table geometry.</li>
                 <li><strong>Mobile &amp; Desktop Optimized:</strong> Fully responsive interface that works identically on smartphones, tablets, Chromebooks, laptops, and ultra-wide desktop monitors.</li>
               </ul>

@@ -26,6 +26,10 @@ const OCRTool = lazy(() => import('./components/tools/OCRTool').then(m => ({ def
 const UniversalConvertTool = lazy(() => import('./components/tools/UniversalConvertTool').then(m => ({ default: m.UniversalConvertTool })));
 const GSTInvoiceGeneratorTool = lazy(() => import('./components/tools/GSTInvoiceGeneratorTool').then(m => ({ default: m.GSTInvoiceGeneratorTool })));
 const ImageEnhancerTool = lazy(() => import('./components/tools/ImageEnhancerTool').then(m => ({ default: m.ImageEnhancerTool })));
+const PDFPageNumbersTool = lazy(() => import('./components/tools/PDFPageNumbersTool').then(m => ({ default: m.PDFPageNumbersTool })));
+const PDFCropResizeTool = lazy(() => import('./components/tools/PDFCropResizeTool').then(m => ({ default: m.PDFCropResizeTool })));
+const PDFLayoutPrintTool = lazy(() => import('./components/tools/PDFLayoutPrintTool').then(m => ({ default: m.PDFLayoutPrintTool })));
+const PDFAdvanceUtilityTool = lazy(() => import('./components/tools/PDFAdvanceUtilityTool').then(m => ({ default: m.PDFAdvanceUtilityTool })));
 
 // Lazy Loaded Pages & Admin Components
 const BlogPage = lazy(() => import('./components/pages/BlogPage').then(m => ({ default: m.BlogPage })));
@@ -968,6 +972,15 @@ export default function App() {
                 {activeToolId === 'ocr-reader' && <OCRTool onBack={handleGoHome} initialFile={droppedFiles?.files[0]} />}
                 {activeToolId === 'universal-converter' && <UniversalConvertTool onBack={handleGoHome} initialFiles={droppedFiles?.files} initialFile={droppedFiles?.files[0]} />}
                 {activeToolId === 'gst-invoice-generator' && <GSTInvoiceGeneratorTool onBack={handleGoHome} />}
+
+                {activeToolId === 'page-numbers-pdf' && <PDFPageNumbersTool mode="page-numbers" onBack={handleGoHome} initialFile={droppedFiles?.files[0]} />}
+                {activeToolId === 'header-footer-pdf' && <PDFPageNumbersTool mode="header-footer" onBack={handleGoHome} initialFile={droppedFiles?.files[0]} />}
+                {activeToolId === 'crop-pdf' && <PDFCropResizeTool onBack={handleGoHome} initialFile={droppedFiles?.files[0]} />}
+                {activeToolId === 'nup-pdf' && <PDFLayoutPrintTool mode="nup" onBack={handleGoHome} initialFile={droppedFiles?.files[0]} />}
+                {activeToolId === 'alternate-mix-pdf' && <PDFLayoutPrintTool mode="alternate-mix" onBack={handleGoHome} initialFiles={droppedFiles?.files} initialFile={droppedFiles?.files[0]} />}
+                {activeToolId === 'flatten-grayscale-pdf' && <PDFAdvanceUtilityTool mode="flatten-grayscale" onBack={handleGoHome} initialFile={droppedFiles?.files[0]} />}
+                {activeToolId === 'bates-numbering-pdf' && <PDFAdvanceUtilityTool mode="bates" onBack={handleGoHome} initialFiles={droppedFiles?.files} initialFile={droppedFiles?.files[0]} />}
+                {activeToolId === 'pdf-metadata-editor' && <PDFAdvanceUtilityTool mode="metadata" onBack={handleGoHome} initialFile={droppedFiles?.files[0]} />}
               </ToolPageLayout>
             </Suspense>
           )}

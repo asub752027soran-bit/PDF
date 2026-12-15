@@ -116,7 +116,7 @@ export const HomeEditorialSection: React.FC<HomeEditorialSectionProps> = ({
             Complete Online PDF, Office &amp; Image Processing Workstation
           </h2>
           <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
-            PDF Editfy brings together 28 focused browser utilities built for students, freelancers,
+            PDF Editfy brings together 36 simple and advanced browser utilities built for students, freelancers,
             accountants, and office teams who need fast document turnaround without desktop software
             installations or subscription paywalls. Every tool is engineered for predictable layout
             fidelity across contracts, tax invoices, scanned forms, spreadsheets, and web graphics.

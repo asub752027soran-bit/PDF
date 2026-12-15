@@ -15,6 +15,8 @@ export interface ToolItem {
   description: string;
   iconName: string; // Lucide icon name string
   badge?: 'Popular' | 'New' | 'Batch' | 'Free';
+  complexity?: 'Simple' | 'Advanced';
+  workflowGroup?: 'Edit & Sign' | 'Merge, Split & Pages' | 'Optimize & Secure' | 'Convert & Office' | 'Image & Web Utilities';
   supportedFormats: string[];
   tags: string[];
   seoTitle: string;
@@ -43,12 +45,13 @@ export interface ProcessedFile {
 export interface PDFAnnotation {
   id: string;
   pageNumber: number; // 1-indexed
-  type: 'text' | 'draw' | 'shape' | 'signature' | 'highlight' | 'image' | 'whiteout' | 'redact' | 'stamp';
+  type: 'text' | 'draw' | 'shape' | 'signature' | 'highlight' | 'image' | 'whiteout' | 'redact' | 'stamp' | 'link';
   x: number; // percentage (0-100) or px
   y: number; // percentage (0-100) or px
   width?: number;
   height?: number;
   content?: string; // Text content or Image Data URL
+  linkUrl?: string; // Target URL for clickable PDF link annotations
   color?: string;
   fillColor?: string;
   fontSize?: number;

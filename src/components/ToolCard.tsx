@@ -13,38 +13,27 @@ interface ToolCardProps {
 export const ToolCard: React.FC<ToolCardProps> = ({ tool, customBadge, usageCount = 0, onSelect }) => {
   const { t, getToolName, getToolDescription } = useLanguage();
 
-  // Dynamically resolve Lucide icon
   const IconComponent = (LucideIcons as any)[tool.iconName] || LucideIcons.File;
   const activeBadge = customBadge !== undefined ? customBadge : tool.badge;
+  const complexityLabel = tool.complexity || 'Simple';
 
-  // Determine top border color by category
-  const getTopBorderClass = () => {
+  const getIconAccentClass = () => {
     switch (tool.category) {
       case 'PDF Tools':
-        return 'border-t-red-500';
+        return 'bg-rose-50 dark:bg-rose-950/50 text-rose-600 dark:text-rose-400 group-hover:bg-rose-600 group-hover:text-white';
       case 'Word Tools':
-        return 'border-t-blue-500';
+        return 'bg-blue-50 dark:bg-blue-950/50 text-blue-600 dark:text-blue-400 group-hover:bg-blue-600 group-hover:text-white';
       case 'Excel Tools':
-        return 'border-t-emerald-500';
+        return 'bg-emerald-50 dark:bg-emerald-950/50 text-emerald-600 dark:text-emerald-400 group-hover:bg-emerald-600 group-hover:text-white';
       case 'Image Tools':
-        return 'border-t-purple-500';
+        return 'bg-violet-50 dark:bg-violet-950/50 text-violet-600 dark:text-violet-400 group-hover:bg-violet-600 group-hover:text-white';
       case 'Compression Tools':
-        return 'border-t-amber-500';
+        return 'bg-amber-50 dark:bg-amber-950/50 text-amber-600 dark:text-amber-400 group-hover:bg-amber-600 group-hover:text-white';
       case 'PowerPoint Tools':
-        return 'border-t-indigo-500';
+        return 'bg-indigo-50 dark:bg-indigo-950/50 text-indigo-600 dark:text-indigo-400 group-hover:bg-indigo-600 group-hover:text-white';
       default:
-        return 'border-t-cyan-500';
+        return 'bg-cyan-50 dark:bg-cyan-950/50 text-cyan-600 dark:text-cyan-400 group-hover:bg-cyan-600 group-hover:text-white';
     }
-  };
-
-  const getTranslatedBadge = (badgeName?: string) => {
-    if (!badgeName) return null;
-    if (badgeName === 'Popular') return t('popularBadge', 'Popular');
-    if (badgeName === 'New') return t('newBadge', 'New');
-    if (badgeName === 'Pro') return t('proBadge', 'Pro');
-    if (badgeName === 'Free') return t('freeBadge', 'Free');
-    if (badgeName === 'Batch') return t('batchBadge', 'Batch');
-    return badgeName;
   };
 
   const localizedName = getToolName(tool.id, tool.name);
@@ -57,67 +46,44 @@ export const ToolCard: React.FC<ToolCardProps> = ({ tool, customBadge, usageCoun
         e.preventDefault();
         onSelect(tool.id);
       }}
-      className={`tool-card group p-4 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl hover:shadow-md transition-all cursor-pointer flex flex-col justify-between border-t-4 ${getTopBorderClass()}`}
+      className="tool-card group p-4 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:border-blue-500/70 dark:hover:border-blue-500/70 rounded-xl transition-colors cursor-pointer flex flex-col justify-between"
     >
       <div>
-        {/* Top Header Row with Icon & Badge */}
-        <div className="flex items-center justify-between mb-3">
-          <div className="w-8 h-8 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 flex items-center justify-center group-hover:bg-blue-600 group-hover:text-white transition-colors">
+        <div className="flex items-start justify-between gap-2 mb-3">
+          <div className={`w-9 h-9 rounded-lg flex items-center justify-center transition-colors shrink-0 ${getIconAccentClass()}`}>
             <IconComponent className="w-4 h-4" />
           </div>
 
-          {activeBadge && (
-            <span
-              className={`text-[9px] font-extrabold uppercase px-2 py-0.5 rounded-full ${
-                activeBadge === 'Popular'
-                  ? 'bg-amber-100 dark:bg-amber-950/80 text-amber-800 dark:text-amber-300'
-                  : activeBadge === 'New'
-                  ? 'bg-purple-100 dark:bg-purple-950/80 text-purple-800 dark:text-purple-300'
-                  : activeBadge === 'Pro'
-                  ? 'bg-emerald-100 dark:bg-emerald-950/80 text-emerald-800 dark:text-emerald-300'
-                  : 'bg-blue-100 dark:bg-blue-950/80 text-blue-800 dark:text-blue-300'
-              }`}
-            >
-              {getTranslatedBadge(activeBadge)}
-            </span>
-          )}
+          <span className="text-[11px] font-medium text-slate-400 dark:text-slate-500 whitespace-nowrap shrink-0">
+            {complexityLabel}
+            {activeBadge && activeBadge !== 'Free' ? ` · ${activeBadge}` : ''}
+          </span>
         </div>
 
-        {/* Title */}
         <h3 className="font-bold text-sm mb-1 text-slate-900 dark:text-white group-hover:text-blue-600 dark:group-hover:text-blue-400 transition-colors">
           {localizedName}
         </h3>
 
-        {/* Description */}
-        <p className="text-xs text-slate-500 dark:text-slate-400 leading-tight line-clamp-2 mb-3">
+        <p className="text-xs text-slate-500 dark:text-slate-400 leading-relaxed line-clamp-2 mb-3">
           {localizedDescription}
         </p>
       </div>
 
-      {/* Formats Footer */}
-      <div className="pt-2 border-t border-slate-100 dark:border-slate-800/80 flex items-center justify-between text-[10px] text-slate-400">
-        <div className="flex flex-wrap gap-1">
-          {tool.supportedFormats.slice(0, 3).map((fmt) => (
-            <span
-              key={fmt}
-              className="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 font-mono font-bold"
-            >
-              {fmt}
-            </span>
-          ))}
-        </div>
-        <div className="flex items-center gap-2 shrink-0">
+      <div className="pt-2.5 border-t border-slate-100 dark:border-slate-800/80 flex items-center justify-between text-[11px] text-slate-400">
+        <span className="font-mono font-semibold text-slate-500 dark:text-slate-400 truncate">
+          {tool.supportedFormats.slice(0, 3).join(' · ')}
+        </span>
+        <div className="flex items-center gap-2 shrink-0 tabular-nums">
           {usageCount > 0 && (
-            <span className="text-[10px] font-semibold text-slate-400 dark:text-slate-500">
-              {usageCount} {usageCount === 1 ? 'use' : 'uses'}
+            <span className="text-[11px] text-slate-400 dark:text-slate-500">
+              {usageCount}
             </span>
           )}
-          <span className="font-bold text-blue-600 dark:text-blue-400 group-hover:translate-x-0.5 transition-transform">
+          <span className="font-bold text-blue-600 dark:text-blue-400 group-hover:translate-x-0.5 transition-transform whitespace-nowrap">
             {t('openTool', 'Open →')}
           </span>
         </div>
       </div>
-
     </a>
   );
 };

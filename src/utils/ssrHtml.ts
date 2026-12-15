@@ -214,12 +214,12 @@ function buildHomepageContent(): string {
       </h1>
       <p style="font-size:17px;color:#475569;max-width:860px;margin:0 auto 16px;line-height:1.6;">
         Edit, compress, merge, split, sign, convert, and extract text from PDFs, Office files, spreadsheets, and images directly inside your web browser.
-        PDF Editfy runs 28 fast utilities with zero mandatory account sign-up, zero watermarks, and private local in-memory processing.
+        PDF Editfy runs 36 simple and advanced utilities with zero mandatory account sign-up, zero watermarks, and private local in-memory processing.
       </p>
     </section>
 
     <section id="tools" style="margin-bottom:48px;">
-      <h2 style="font-size:24px;font-weight:700;color:#0f172a;margin-bottom:20px;">All 28 Free Document, PDF &amp; Image Utilities</h2>
+      <h2 style="font-size:24px;font-weight:700;color:#0f172a;margin-bottom:20px;">All 36 Free Document, PDF &amp; Image Utilities</h2>
       <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:18px;">
         ${toolCards}
       </div>
@@ -540,14 +540,14 @@ function buildStaticPageContent(
           <h1 style="font-size:28px;font-weight:800;color:#0f172a;margin:0 0 14px;">About PDF Editfy</h1>
           <h2 style="font-size:20px;color:#0f172a;margin:20px 0 8px;">Our Mission &amp; Purpose</h2>
           <p style="font-size:15px;color:#334155;line-height:1.65;">PDF Editfy was built with a clear vision: to liberate daily document productivity from expensive subscription paywalls, intrusive login barriers, and high-risk remote uploads. Every day, millions of students, educators, legal teams, accountants, freelancers, and small business owners need to sign a PDF agreement, shrink a scanned receipt, merge application packets, or convert a spreadsheet without installing bloated desktop software.</p>
-          <p style="font-size:15px;color:#334155;line-height:1.65;">PDF Editfy solves this by providing 28 specialized browser utilities covering PDF editing, page organization, compression, Word/Excel/PowerPoint conversions, OCR text extraction, GST tax invoicing, vintage photo restoration, watermark protection, and favicon generation directly inside your web browser.</p>
+          <p style="font-size:15px;color:#334155;line-height:1.65;">PDF Editfy solves this by providing 36 simple and advanced browser utilities covering PDF editing, page numbering, cropping, N-Up booklets, Bates numbering, grayscale flattening, compression, Word/Excel/PowerPoint conversions, OCR text extraction, GST tax invoicing, vintage photo restoration, watermark protection, and favicon generation directly inside your web browser.</p>
 
           <h2 style="font-size:20px;color:#0f172a;margin:22px 0 8px;">Client-Side Architecture &amp; Zero Retention</h2>
           <p style="font-size:15px;color:#334155;line-height:1.65;">Using WebAssembly, PDF-lib, PDF.js, and HTML5 Canvas APIs, document parsing and pixel manipulation run locally inside your browser runtime. Confidential contracts, tax records, medical forms, and personal family scans never remain stored on external servers.</p>
 
           <h2 style="font-size:20px;color:#0f172a;margin:22px 0 8px;">What Makes PDF Editfy Unique?</h2>
           <ul style="padding-left:20px;color:#334155;line-height:1.65;font-size:15px;">
-            <li style="margin-bottom:8px;"><strong>Comprehensive Tool Arsenal:</strong> 28 specialized utilities across PDF manipulation, Office documents, image optimization, OCR, and billing.</li>
+            <li style="margin-bottom:8px;"><strong>Comprehensive Tool Arsenal:</strong> 36 simple and advanced utilities across PDF manipulation, Office documents, image optimization, OCR, and billing.</li>
             <li style="margin-bottom:8px;"><strong>Uncompromising Visual Fidelity:</strong> Intelligent stream compression and vector rendering keep fonts, tables, and signatures crisp.</li>
             <li><strong>Mobile &amp; Desktop Ready:</strong> Responsive workspace tested across Chrome, Safari, Firefox, Edge, Android, iOS, and Chromebooks.</li>
           </ul>

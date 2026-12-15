@@ -2473,5 +2473,519 @@ export const TOOL_SEO_DETAILS: Record<string, ToolSeoDetail> = {
     relatedToolIds: ['image-converter', 'image-resizer', 'image-compressor', 'ocr-reader'],
     canonicalSlug: 'image-enhancer',
     alternateSlugs: ['unblur-image', 'blur-to-clear', 'restore-old-photo', 'photo-restorer', 'deblur-image']
+  },
+
+  'page-numbers-pdf': {
+    h1: 'Add Page Numbers to PDF Online Free',
+    shortIntro:
+      'Stamp customizable page numbers (1, Page 1 of N, 1 / N, or Roman numerals) with cover-page skipping and 6-zone placement.',
+    fullDescription:
+      'Long business proposals, legal briefs, student theses, and printed handouts frequently arrive compiled from multiple exported files without continuous pagination. Adding clear page numbers helps readers reference exact clauses, jump directly to tables, and verify that no printed pages went missing.\n\nPDF Editfy stamps crisp vector text page numbers across any PDF inside your browser with live page-one preview, customizable fonts and colors, optional divider rules, Roman numerals for front-matter, and smart cover-page skipping.',
+    useCases: [
+      {
+        title: 'Paginating Merged Contracts & Legal Exhibits',
+        detail:
+          'After combining appendices via Merge PDF, stamp uniform "Page 1 of N" numbering across the entire packet in seconds.'
+      },
+      {
+        title: 'Academic Theses & Project Reports',
+        detail:
+          'Skip page 1 so your cover title page remains clean while starting numbered pagination at Page 2.'
+      },
+      {
+        title: 'Alternating Odd/Even Book Layouts',
+        detail:
+          'Place numbers cleanly in bottom-left or bottom-right corners on odd and even pages for two-sided binding.'
+      }
+    ],
+    proTips: [
+      'Set "Start Stamping at Page" to 2 when your document opens with an unnumbered title cover.',
+      'Use the Margin slider (12pt–60pt) if your PDF already has dense footnotes near the bottom border.',
+      'Combine with Header & Footer PDF when you also need running document titles or confidentiality dates.'
+    ],
+    technicalNotes:
+      'Page numbers are embedded as clean vector StandardFonts text rather than rasterized images, keeping text selectable and crisp at any print zoom.',
+    howToSteps: [
+      { title: 'Upload PDF', description: 'Select or drop any PDF document to inspect page count and first-page preview.' },
+      { title: 'Pick Format & Placement', description: 'Choose 1, Page 1 of N, 1 / N, Roman numerals, or a custom template and select one of 6 page zones.' },
+      { title: 'Configure Options', description: 'Optionally skip cover page 1, change starting number, or adjust font, color, and margins.' },
+      { title: 'Download Numbered PDF', description: 'Export your paginated PDF instantly with zero watermarks.' }
+    ],
+    features: [
+      'Six-Zone Placement (Top & Bottom Left, Center, Right)',
+      'Formats: Arabic, Page X of Y, Slash, Roman & Custom Templates',
+      'Skip Cover Page & Custom Starting Page Number',
+      'Odd, Even & Custom Range Filtering'
+    ],
+    supportedInput: 'PDF documents (.pdf)',
+    supportedOutput: 'Paginated PDF (.pdf)',
+    faqs: [
+      {
+        question: 'Can I skip the first cover page when adding page numbers?',
+        answer: 'Yes. Set "Start Stamping at Page" to 2 and your cover page stays completely untouched while numbering starts cleanly from Page 2.'
+      },
+      {
+        question: 'Does adding page numbers blur or rasterize my PDF text?',
+        answer: 'No. Page numbers are written directly as crisp vector PDF glyphs without altering existing page text or links.'
+      },
+      {
+        question: 'Can I number only odd or even pages?',
+        answer: 'Yes. Open More Options and filter by All Pages, Odd Pages Only, Even Pages Only, or a custom range.'
+      },
+      {
+        question: 'Are Roman numerals supported?',
+        answer: 'Yes. Select the i, ii, iii format for prefaces, tables of contents, and academic front-matter.'
+      }
+    ],
+    relatedToolIds: ['header-footer-pdf', 'merge-pdf', 'bates-numbering-pdf', 'crop-pdf'],
+    canonicalSlug: 'page-numbers-pdf',
+    alternateSlugs: ['add-page-numbers-pdf', 'number-pdf-pages']
+  },
+
+  'header-footer-pdf': {
+    h1: 'Add Header & Footer to PDF Online Free',
+    shortIntro:
+      'Insert running headers and footers with dynamic tokens ({page}, {total}, {date}, {filename}) and optional hairline divider rules.',
+    fullDescription:
+      'Standardizing multi-page reports, SOP manuals, course handouts, and client deliverables often requires placing document titles, revision dates, filenames, and page counters consistently across every page.\n\nPDF Editfy gives you six independent alignment zones (Header Left/Center/Right and Footer Left/Center/Right) with dynamic token replacement, cover-page skipping, typography customization, and clean divider rules.',
+    useCases: [
+      {
+        title: 'Corporate SOPs & Policy Handbooks',
+        detail: 'Display document title in the top header and revision date plus Page X of Y in the footer.'
+      },
+      {
+        title: 'Client Proposals & Audit Workpapers',
+        detail: 'Stamp "{filename}" bottom-left and "CONFIDENTIAL" top-right cleanly without re-exporting from Word.'
+      },
+      {
+        title: 'Workshop & Classroom Packet Distribution',
+        detail: 'Keep front title covers clean using Skip First Page while stamping dates and pagination on inner sheets.'
+      }
+    ],
+    proTips: [
+      'Type {page}, {total}, {date}, or {filename} into any slot to automatically populate dynamic values per page.',
+      'Enable "Add Subtle Hairline Divider Rule" to visually separate running headers from main body paragraphs.',
+      'Adjust Margin padding upward if existing content sits close to top or bottom edges.'
+    ],
+    technicalNotes:
+      'Headers and footers are stamped directly as vector text layers via pdf-lib without modifying existing PDF body streams.',
+    howToSteps: [
+      { title: 'Upload PDF', description: 'Drop your PDF file into the Header & Footer workspace.' },
+      { title: 'Fill Header & Footer Slots', description: 'Enter static labels or dynamic tokens across Left, Center, and Right header/footer positions.' },
+      { title: 'Set Typography & Margins', description: 'Customize font family, size, color, divider rules, and odd/even/skip-cover filters.' },
+      { title: 'Export PDF', description: 'Download your formatted PDF immediately.' }
+    ],
+    features: [
+      '6 Independent Slots (Header & Footer Left, Center, Right)',
+      'Dynamic {page}, {total}, {date}, {filename} Tokens',
+      'Skip Cover Page & Odd/Even Page Filters',
+      'Optional Subtle Hairline Divider Rule'
+    ],
+    supportedInput: 'PDF documents (.pdf)',
+    supportedOutput: 'PDF with running headers and footers (.pdf)',
+    faqs: [
+      {
+        question: 'What dynamic placeholders work inside Header & Footer slots?',
+        answer: 'You can use {page}, {total}, {date}, and {filename} in any combination across header or footer boxes.'
+      },
+      {
+        question: 'Can I leave the cover page blank without headers?',
+        answer: 'Yes. Check "Skip first page" to preserve cover artwork and titles cleanly.'
+      },
+      {
+        question: 'Does this overwrite existing text inside the PDF?',
+        answer: 'Text is placed in the top and bottom margin bands. You can inspect the live Page 1 preview and adjust margin height before downloading.'
+      },
+      {
+        question: 'Is there any limit on file page count?',
+        answer: 'No artificial page cap is enforced; processing runs locally in your browser memory.'
+      }
+    ],
+    relatedToolIds: ['page-numbers-pdf', 'watermark-pdf', 'crop-pdf', 'edit-pdf'],
+    canonicalSlug: 'header-footer-pdf',
+    alternateSlugs: ['add-header-footer-pdf', 'pdf-header-footer']
+  },
+
+  'crop-pdf': {
+    h1: 'Crop & Resize PDF Pages Online Free',
+    shortIntro:
+      'Trim excess white margins visually with Top/Right/Bottom/Left crop boundaries or normalize mixed pages to uniform A4, US Letter, or Legal sizes.',
+    fullDescription:
+      'PDFs compiled from scanners, slide exports, receipts, or different regional templates often suffer from wide blank margins or wildly inconsistent page dimensions when printed together. Cropping tightens reading focus on phones and tablets, while page size normalization ensures smooth office printing.\n\nPDF Editfy updates PDF CropBox and MediaBox coordinates directly without rasterizing text, and embeds scaled vector pages cleanly when normalizing mixed sizes to A4, US Letter, Legal, A3, or A5.',
+    useCases: [
+      {
+        title: 'Trimming Scanned Book Margins for Tablet Reading',
+        detail: 'Cut away wide scanner borders so dense academic articles fill e-reader and tablet screens comfortably.'
+      },
+      {
+        title: 'Removing Old Headers or Printing Borders',
+        detail: 'Use Top/Bottom crop presets (e.g., 10%) to hide unwanted running banner edges across all pages at once.'
+      },
+      {
+        title: 'Standardizing Mixed Invoices to Uniform A4 or Letter',
+        detail: 'Switch to Resize mode to scale oversized receipts and A5 slips neatly onto standard office paper sizes.'
+      }
+    ],
+    proTips: [
+      'Inspect the dashed "Kept Area" box over the live Page 1 preview before clicking Crop so no body text is clipped.',
+      'Need to print on US Letter or A4 from odd-sized PDFs? Use the Resize Page Size tab with "Preserve Each Page Orientation".',
+      'Apply crops only to Odd or Even pages when fixing asymmetric book-gutter scan margins.'
+    ],
+    technicalNotes:
+      'Both Crop Margins and Resize Page Size preserve vector typography and sharp lines inside the browser using pdf-lib geometry boxes.',
+    howToSteps: [
+      { title: 'Upload PDF', description: 'Drop your PDF to load a live Page 1 preview.' },
+      { title: 'Choose Crop or Resize Mode', description: 'Drag Top/Bottom/Left/Right margin sliders or pick A4, Letter, Legal, A3, or A5.' },
+      { title: 'Select Target Pages', description: 'Apply changes to All, Odd, Even, or custom page ranges.' },
+      { title: 'Download Updated PDF', description: 'Save the neatly cropped or uniformly sized PDF.' }
+    ],
+    features: [
+      'Live Visual Crop Boundary Overlay',
+      '1-Click Margin Trim Presets',
+      'Standardize Mixed Pages to A4, US Letter, Legal, A3, or A5',
+      'Apply to All, Odd, Even, or Custom Page Ranges'
+    ],
+    supportedInput: 'PDF documents (.pdf)',
+    supportedOutput: 'Cropped or resized PDF (.pdf)',
+    faqs: [
+      {
+        question: 'Does cropping a PDF reduce text sharpness?',
+        answer: 'No. Cropping adjusts the PDF page boundary boxes directly without converting crisp vector fonts into pixels.'
+      },
+      {
+        question: 'Can I make every page in a mixed PDF the exact same A4 or Letter size?',
+        answer: 'Yes. Switch to the "Resize Page Size" tab, select A4 or US Letter, and every page scales cleanly to fit centered.'
+      },
+      {
+        question: 'Can I crop only odd or even pages?',
+        answer: 'Yes. Select Odd Pages Only or Even Pages Only in the page filter dropdown to adjust mirrored gutter scans separately.'
+      },
+      {
+        question: 'Are my documents uploaded to a remote server?',
+        answer: 'Never. All page cropping and scaling calculations execute locally inside your browser.'
+      }
+    ],
+    relatedToolIds: ['organize-pdf', 'nup-pdf', 'merge-pdf', 'compress-pdf'],
+    canonicalSlug: 'crop-pdf',
+    alternateSlugs: ['resize-pdf', 'trim-pdf-margins']
+  },
+
+  'nup-pdf': {
+    h1: 'N-Up PDF & Booklet Maker Online Free',
+    shortIntro:
+      'Combine 2, 4, 6, or 9 PDF pages onto single sheets (N-Up) or impose double-sided saddle-stitch booklets on A4, Letter, or A3 paper.',
+    fullDescription:
+      'Printing multi-page lecture slides, training guides, or event programs one page per sheet wastes paper and creates bulky stacks. N-Up layout arranges 2, 4, 6, or 9 miniature pages cleanly onto each physical sheet, while Saddle-Stitch Booklet mode automatically re-sequences pages (N, 1, 2, N-1...) so a double-sided print folds cleanly down the center into a readable booklet.\n\nPDF Editfy embeds vector PDF pages directly onto clean target sheets so miniature text remains legible and sharp.',
+    useCases: [
+      {
+        title: 'Printing Lecture Slides as 4-Up or 6-Up Handouts',
+        detail: 'Fit 4 or 6 presentation slides per A4 sheet with subtle border guides for easy classroom note-taking.'
+      },
+      {
+        title: 'Building Folded Event Programs & Zines',
+        detail: 'Choose Saddle-Stitch Booklet mode to automatically pad and pair pages for center stapling and folding.'
+      },
+      {
+        title: 'Archiving Compact Two-Page Proofs',
+        detail: 'Save paper in office printers by placing two contract pages side-by-side on Landscape Letter or A4 sheets.'
+      }
+    ],
+    proTips: [
+      'Enable "Draw subtle page cell borders" when creating 4-up or 6-up reference cards so cutting or visual scanning stays neat.',
+      'In Booklet mode, print the exported PDF double-sided ("Flip on short edge") and fold down the center crease.',
+      'Need to add blank filler pages manually first? Run Rearrange & Rotate Pages before running Booklet imposition.'
+    ],
+    technicalNotes:
+      'Booklet imposition automatically pads page counts up to the nearest multiple of 4 so folded front and back sheets align sequentially.',
+    howToSteps: [
+      { title: 'Upload PDF', description: 'Select any multi-page PDF presentation, manual, or booklet draft.' },
+      { title: 'Choose N-Up or Booklet Mode', description: 'Pick 2, 4, 6, or 9 pages per sheet or choose Saddle-Stitch Booklet.' },
+      { title: 'Set Sheet Size & Orientation', description: 'Select A4, US Letter, or A3 paper and toggle border lines.' },
+      { title: 'Download Imposed PDF', description: 'Export your print-ready imposed PDF.' }
+    ],
+    features: [
+      '2-Up, 4-Up, 6-Up & 9-Up Grid Layouts',
+      'Automatic Saddle-Stitch Booklet Page Pairing',
+      'Supports A4, US Letter & A3 Sheet Sizes',
+      'Vector-Preserving Page Embedding'
+    ],
+    supportedInput: 'Multi-page PDF (.pdf)',
+    supportedOutput: 'N-Up or Booklet imposed PDF (.pdf)',
+    faqs: [
+      {
+        question: 'How should I print a PDF created in Saddle-Stitch Booklet mode?',
+        answer: 'Select Double-Sided / Duplex printing and choose "Flip on Short Edge" in your printer dialog, then fold the stacked sheets in half.'
+      },
+      {
+        question: 'What happens if my document is 10 pages in Booklet mode?',
+        answer: 'Saddle-stitch booklets require multiples of 4 pages. The tool automatically pads blank back slots up to 12 pages so page numbers align accurately.'
+      },
+      {
+        question: 'Will 4-up or 6-up text remain crisp when printed?',
+        answer: 'Yes. Pages are embedded directly as vector PDF objects rather than blurry screenshots.'
+      },
+      {
+        question: 'Can I pick landscape vs portrait sheet orientation?',
+        answer: 'Yes. Smart Auto selects the cleanest fit (landscape for 2-up/6-up, portrait for 4-up/9-up), or you can force Portrait/Landscape manually.'
+      }
+    ],
+    relatedToolIds: ['crop-pdf', 'organize-pdf', 'page-numbers-pdf', 'merge-pdf'],
+    canonicalSlug: 'nup-pdf',
+    alternateSlugs: ['pdf-booklet-maker', 'multiple-pages-per-sheet']
+  },
+
+  'alternate-mix-pdf': {
+    h1: 'Alternate & Mix PDFs Online (Duplex Scanner Combiner)',
+    shortIntro:
+      'Interleave separate Front-Side and Back-Side PDF scans into a single properly ordered duplex document with optional reverse-order back flipping.',
+    fullDescription:
+      'Most single-sided automatic document feeders (ADFs) require scanning all odd front-side pages into one PDF, flipping the paper stack over, and scanning all even back-side pages into a second PDF—often in reverse page order. Manually dragging 50+ pages into alternating sequence is tedious and error-prone.\n\nPDF Editfy interleaves your Front PDF and Back PDF automatically in 1-by-1 (or N-by-N) sequence with one-click reverse back-side ordering.',
+    useCases: [
+      {
+        title: 'Combining Two-Sided Paper Contract Scans',
+        detail: 'Merge odd pages (1, 3, 5...) and reversed even pages (6, 4, 2...) into natural 1, 2, 3, 4, 5, 6 sequence.'
+      },
+      {
+        title: 'Digitizing Multi-Page Textbook Chapters',
+        detail: 'Feed alternating left and right sheet scans into one continuous study PDF.'
+      },
+      {
+        title: 'Collating Bilingual Side-by-Side Packets',
+        detail: 'Interleave source-language and translated-language PDFs cleanly page by page.'
+      }
+    ],
+    proTips: [
+      'Keep "Reverse Back-Side PDF order" checked when you flipped a paper stack directly into a single-sided sheet feeder.',
+      'Uncheck reverse order if you scanned the back sides starting from Page 2 forward.',
+      'If any stray page ended up upside down during scanning, adjust individual orientations afterward in Rearrange & Rotate Pages.'
+    ],
+    technicalNotes:
+      'Pages are copied directly between PDF documents without recompression, preserving scan quality and file weight.',
+    howToSteps: [
+      { title: 'Upload Front Scans PDF', description: 'Select the PDF containing odd/front-side scanned pages.' },
+      { title: 'Upload Back Scans PDF', description: 'Select the PDF containing even/back-side scanned pages.' },
+      { title: 'Choose Reverse Option', description: 'Enable Reverse Back-Side order if your second scan ran back-to-front.' },
+      { title: 'Download Mixed PDF', description: 'Export the collated duplex PDF immediately.' }
+    ],
+    features: [
+      'Instant Odd + Even Page Interleaving',
+      '1-Click Reverse Back-Side Order Support',
+      'Configurable Step Count (1-by-1 or N-by-N)',
+      'Lossless Vector & Scan Copy'
+    ],
+    supportedInput: 'Two PDF documents (Front + Back)',
+    supportedOutput: 'Single interleaved duplex PDF (.pdf)',
+    faqs: [
+      {
+        question: 'When should I check "Reverse Back-Side PDF order"?',
+        answer: 'Check it whenever you took a single-sided stack, flipped it over, and scanned the backs from the last page back to page 2.'
+      },
+      {
+        question: 'What if the front PDF has one extra page compared to the back PDF?',
+        answer: 'The interleaver gracefully places all matching front/back pairs first and appends any remaining trailing pages at the end.'
+      },
+      {
+        question: 'Can I rotate upside-down back pages after mixing?',
+        answer: 'Yes. Open the combined output in Rearrange & Rotate Pages to rotate any inverted pages 180 degrees.'
+      },
+      {
+        question: 'Does this modify image resolution of my scans?',
+        answer: 'No. Pages are copied structurally with zero image re-encoding.'
+      }
+    ],
+    relatedToolIds: ['merge-pdf', 'organize-pdf', 'ocr-reader', 'compress-pdf'],
+    canonicalSlug: 'alternate-mix-pdf',
+    alternateSlugs: ['interleave-pdf', 'duplex-scan-merger']
+  },
+
+  'bates-numbering-pdf': {
+    h1: 'Free Online PDF Bates Numbering Tool',
+    shortIntro:
+      'Apply sequential legal and compliance Bates stamps (e.g., CASE-00001) across single or multi-file PDF discovery packets.',
+    fullDescription:
+      'Law firms, paralegals, compliance auditors, and procurement officers rely on sequential Bates numbering so every page in a multi-document production can be cited unambiguously. Manually numbering hundreds of pages invites duplicates and skipped sequences.\n\nPDF Editfy stamps sequential Bates identifiers across one or multiple queued PDFs with configurable prefixes, suffixes, zero-padding digits, starting counters, 6-zone placement, and optional clean background boxes so stamps stay legible over crowded scanned contracts.',
+    useCases: [
+      {
+        title: 'Legal Discovery & Litigation Exhibits',
+        detail: 'Stamp sequential identifiers like SMITH-00001 across multi-PDF court productions without duplicates.'
+      },
+      {
+        title: 'Financial Audit & Regulatory Submissions',
+        detail: 'Tag multi-vendor invoice bundles with continuous audit tracking codes for instant page citation.'
+      },
+      {
+        title: 'Single Packet vs Individual File Output',
+        detail: 'Choose whether to merge stamped exhibits into one master PDF or keep separate stamped PDFs inside a ZIP archive.'
+      }
+    ],
+    proTips: [
+      'Use 5 or 6 zero-padding digits (e.g., 00001) when working on productions exceeding several thousand pages so alphabetical sorting aligns numerically.',
+      'Enable "Add clean white label box" when stamping scanned receipts or dark diagrams near corners.',
+      'Verify the live "Preview First Stamp" banner before running your batch.'
+    ],
+    technicalNotes:
+      'Bates codes are embedded as crisp Courier/Helvetica vector glyphs locally inside your browser—confidential discovery files never leave your computer.',
+    howToSteps: [
+      { title: 'Add PDF Files', description: 'Upload one or multiple PDF exhibits in exact production sequence.' },
+      { title: 'Configure Bates Format', description: 'Set Prefix, Start Number, Zero-Padding Digits, Suffix, and Page Position.' },
+      { title: 'Choose Output Packaging', description: 'Export separate Bates-stamped PDFs in a ZIP or merge into a single packet.' },
+      { title: 'Download Stamped Files', description: 'Download your Bates-numbered documents immediately.' }
+    ],
+    features: [
+      'Continuous Counter Across Multi-File Queues',
+      'Custom Prefix, Suffix & Zero-Padding (1–10 Digits)',
+      'Optional White Readability Background Box',
+      'Single Merged Packet or ZIP Archive Export'
+    ],
+    supportedInput: 'One or multiple PDF files (.pdf)',
+    supportedOutput: 'Bates-numbered PDF or ZIP archive',
+    faqs: [
+      {
+        question: 'Does the Bates counter continue across multiple uploaded PDFs?',
+        answer: 'Yes. If Document 1 ends at CASE-00012, Document 2 automatically starts at CASE-00013 in your queue order.'
+      },
+      {
+        question: 'Are confidential legal exhibits uploaded to external servers?',
+        answer: 'No. Stamping executes 100% locally in your browser memory.'
+      },
+      {
+        question: 'Can I place a clean white box behind the Bates stamp?',
+        answer: 'Yes. Keep "Add clean white label box" enabled so Bates numbers remain readable even if corner margins contain marks or lines.'
+      },
+      {
+        question: 'Can I combine all stamped exhibits into a single PDF?',
+        answer: 'Yes. Check "Merge all stamped PDFs into one packet" to output one unified continuous PDF.'
+      }
+    ],
+    relatedToolIds: ['page-numbers-pdf', 'merge-pdf', 'watermark-pdf', 'pdf-metadata-editor'],
+    canonicalSlug: 'bates-numbering-pdf',
+    alternateSlugs: ['bates-stamp-pdf', 'legal-bates-numbering']
+  },
+
+  'flatten-grayscale-pdf': {
+    h1: 'Flatten PDF Forms & Convert to Grayscale Online',
+    shortIntro:
+      'Permanently lock interactive PDF form fields into static text or convert color PDFs into crisp black-and-white grayscale for clean printing.',
+    fullDescription:
+      'Interactive AcroForm text fields, dropdowns, and signature boxes can behave inconsistently across mobile viewers or remain editable by recipients after submission. Meanwhile, color-heavy brochures, shaded spreadsheets, and phone scans waste color toner and can reduce readability on black-and-white printers.\n\nPDF Editfy lets you vector-flatten fillable form fields cleanly OR convert entire color documents into calibrated monochrome grayscale—with an optional high-contrast scan-cleaning filter.',
+    useCases: [
+      {
+        title: 'Locking Completed Tax, Visa & HR Forms',
+        detail: 'Flatten interactive form fields so typed answers render identically across every PDF viewer and cannot be modified casually.'
+      },
+      {
+        title: 'Converting Color Brochures to Black & White',
+        detail: 'Preview and export clean grayscale pages optimized for monochrome laser printers.'
+      },
+      {
+        title: 'Cleaning Faint Gray Phone Scans',
+        detail: 'Enable "Boost contrast" to whiten dull paper shadows and sharpen dark printed text.'
+      }
+    ],
+    proTips: [
+      'Choose "Flatten Forms Only (Vector)" when your goal is locking fillable form inputs while keeping original fonts 100% sharp.',
+      'Select "Boost contrast" in Grayscale mode when cleaning photographed receipts or shaded grey backgrounds.',
+      'Pick "High Clarity (Print Quality)" if archiving fine print or architectural plans.'
+    ],
+    technicalNotes:
+      'Vector form flattening uses pdf-lib AcroForm flattening; Grayscale conversion computes perceptual ITU luminance (0.299R + 0.587G + 0.114B) per pixel inside your browser.',
+    howToSteps: [
+      { title: 'Upload PDF', description: 'Select the fillable or color PDF you want to flatten or convert to grayscale.' },
+      { title: 'Select Mode', description: 'Pick Flatten Forms Only, Convert to Grayscale, or Full Flatten + Grayscale.' },
+      { title: 'Adjust Print Settings', description: 'Optionally boost black-and-white contrast and select High Clarity DPI.' },
+      { title: 'Download PDF', description: 'Save your flattened or monochrome PDF locally.' }
+    ],
+    features: [
+      'Lossless Vector AcroForm Field Flattening',
+      'Perceptual Grayscale Monochrome Conversion',
+      'High-Contrast Paper Shadow Cleanup Toggle',
+      'Print-Grade vs Compact Quality Presets'
+    ],
+    supportedInput: 'PDF documents (.pdf)',
+    supportedOutput: 'Flattened or Grayscale PDF (.pdf)',
+    faqs: [
+      {
+        question: 'What does flattening a PDF form do?',
+        answer: 'Flattening merges interactive text inputs, checkboxes, and selections directly into static page graphics so fields can no longer be edited and appear consistently everywhere.'
+      },
+      {
+        question: 'Does Flatten Forms Only preserve selectable vector text?',
+        answer: 'Yes. Choosing "Flatten Forms Only (Vector)" leaves existing vector text crisp without rasterizing pages.'
+      },
+      {
+        question: 'How does Grayscale conversion differ from printer greyscale?',
+        answer: 'Converting to grayscale beforehand lets you inspect page readability and optionally whiten gray backgrounds before sending to print or archiving.'
+      },
+      {
+        question: 'Are sensitive forms sent to any server?',
+        answer: 'No. Both form flattening and grayscale conversion execute locally in your browser.'
+      }
+    ],
+    relatedToolIds: ['edit-pdf', 'compress-pdf', 'lock-pdf', 'pdf-metadata-editor'],
+    canonicalSlug: 'flatten-grayscale-pdf',
+    alternateSlugs: ['flatten-pdf', 'grayscale-pdf', 'pdf-black-and-white']
+  },
+
+  'pdf-metadata-editor': {
+    h1: 'Inspect & Edit PDF Metadata Online Free',
+    shortIntro:
+      'View PDF page dimensions and edit or completely strip Title, Author, Subject, Keywords, Creator, and Producer tags.',
+    fullDescription:
+      'Every exported PDF quietly stores an Info Dictionary and XMP metadata listing the author username, software version (Creator), internal company template title, and searchable keywords. Sharing documents externally without checking metadata can leak internal names, or leave browser tabs displaying outdated filenames like "Draft_v2".\n\nPDF Editfy inspects real document properties instantly and lets you either update SEO/catalog metadata cleanly or strip all identifying metadata tags in one click.',
+    useCases: [
+      {
+        title: 'Sanitizing Confidential Bids Before Submission',
+        detail: 'Click "Strip All Metadata" to wipe original author usernames, internal Word titles, and XMP creator traces.'
+      },
+      {
+        title: 'Setting Proper Titles for Browser Tabs & Search',
+        detail: 'Replace cryptic titles like "Microsoft Word - Final_v9.docx" with clean official report names.'
+      },
+      {
+        title: 'Checking Exact Page Dimensions in Points & Millimeters',
+        detail: 'Verify immediately whether a file is true A4 (210 × 297 mm) or US Letter before commercial printing.'
+      }
+    ],
+    proTips: [
+      'Separate multiple metadata keywords using commas (e.g., "annual report, 2026, finance").',
+      'If preparing anonymous peer-review submissions or blind tenders, use "Strip All Metadata" right before sending.',
+      'Need to also reduce file size after stripping heavy XMP metadata? Run Compress PDF afterward.'
+    ],
+    technicalNotes:
+      'Updates both the standard PDF Info Dictionary and removes embedded catalog XMP Metadata streams when Strip All is triggered.',
+    howToSteps: [
+      { title: 'Upload PDF', description: 'Drop any PDF to inspect existing metadata fields and page dimensions.' },
+      { title: 'Edit or Clear Fields', description: 'Update Title, Author, Subject, Keywords, Creator, and Producer—or strip all tags.' },
+      { title: 'Save & Download', description: 'Export the updated PDF immediately.' }
+    ],
+    features: [
+      'Instant Page Count & Dimensions Inspector (pt & mm)',
+      'Edit Title, Author, Subject, Keywords, Creator & Producer',
+      '1-Click Strip All Identifying Metadata & XMP Streams',
+      'Zero Re-Encoding of Page Content'
+    ],
+    supportedInput: 'PDF documents (.pdf)',
+    supportedOutput: 'PDF with updated or stripped metadata (.pdf)',
+    faqs: [
+      {
+        question: 'Does editing PDF metadata alter the visual pages inside the file?',
+        answer: 'No. Only the PDF Info Dictionary and XMP catalog tags are updated; every page layout, font, and image stays untouched.'
+      },
+      {
+        question: 'What does "Strip All Metadata" remove?',
+        answer: 'It clears Title, Author, Subject, Keywords, Creator, Producer, and removes embedded catalog XMP Metadata/PieceInfo streams.'
+      },
+      {
+        question: 'Can I see the exact physical paper dimensions of my PDF?',
+        answer: 'Yes. Immediately upon loading a file, the tool displays exact width and height in both points and millimeters.'
+      },
+      {
+        question: 'Is my PDF kept private?',
+        answer: 'Yes. Inspection and metadata updates run 100% locally in your browser.'
+      }
+    ],
+    relatedToolIds: ['lock-pdf', 'compress-pdf', 'flatten-grayscale-pdf', 'bates-numbering-pdf'],
+    canonicalSlug: 'pdf-metadata-editor',
+    alternateSlugs: ['edit-pdf-metadata', 'remove-pdf-metadata']
   }
 };

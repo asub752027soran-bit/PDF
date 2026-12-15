@@ -49,7 +49,9 @@ import {
   PenLine,
   SlidersHorizontal,
   CheckCircle2,
-  AlertCircle
+  AlertCircle,
+  Link2,
+  CheckSquare
 } from 'lucide-react';
 import {
   applyPDFAnnotations,
@@ -87,7 +89,9 @@ type MainTool =
   | 'eraser'
   | 'annotate'
   | 'image'
-  | 'shape';
+  | 'shape'
+  | 'form_marks'
+  | 'link';
 
 export const PDFEditorTool: React.FC<PDFEditorToolProps> = ({ mode = 'edit', onBack, initialFile }) => {
   const [file, setFile] = useState<File | null>(null);
@@ -173,10 +177,23 @@ export const PDFEditorTool: React.FC<PDFEditorToolProps> = ({ mode = 'edit', onB
   const [pdfRendering, setPdfRendering] = useState(false);
   const [pdfRenderSuccess, setPdfRenderSuccess] = useState(false);
 
+  // Form Marks & Clickable Link Tool State
+  const [selectedFormMark, setSelectedFormMark] = useState<'check' | 'cross' | 'dot' | 'date'>('check');
+  const [formMarkColor, setFormMarkColor] = useState('#0f172a');
+  const [linkLabel, setLinkLabel] = useState('Visit Website');
+  const [linkUrl, setLinkUrl] = useState('https://');
+  const [editingAnnId, setEditingAnnId] = useState<string | null>(null);
+
   // Dragging & Resizing Canvas Annotations
   const [draggingAnnId, setDraggingAnnId] = useState<string | null>(null);
   const [dragOffset, setDragOffset] = useState<{ x: number; y: number }>({ x: 0, y: 0 });
   const [resizingAnnId, setResizingAnnId] = useState<string | null>(null);
+  const [resizeOrigin, setResizeOrigin] = useState<{
+    clientX: number;
+    clientY: number;
+    startW: number;
+    startH: number;
+  } | null>(null);
 
   // Refs
   const containerRef = useRef<HTMLDivElement>(null);
@@ -746,8 +763,12 @@ export const PDFEditorTool: React.FC<PDFEditorToolProps> = ({ mode = 'edit', onB
     return { xPct, yPct };
   };
 
-  // Canvas Click Handler (For Adding New Text, Shapes, Whiteout)
+  // Canvas Click Handler (For Adding New Text, Shapes, Whiteout, Form Marks, Links)
   const handleCanvasClick = (e: React.MouseEvent<HTMLDivElement>) => {
+    if (editingAnnId) {
+      setEditingAnnId(null);
+      return;
+    }
     if (!pdfCanvasRef.current || draggingAnnId || resizingAnnId || editingTextId || isDrawing) return;
 
     const { xPct, yPct } = getCanvasCoords(e.clientX, e.clientY);
@@ -757,7 +778,7 @@ export const PDFEditorTool: React.FC<PDFEditorToolProps> = ({ mode = 'edit', onB
         id: `text_${Date.now()}`,
         pageNumber: currentPage,
         type: 'text',
-        content: 'Type your text here...',
+        content: 'New Text',
         x: Math.max(1, Math.min(95, xPct)),
         y: Math.max(1, Math.min(95, yPct)),
         fontSize,
@@ -766,6 +787,51 @@ export const PDFEditorTool: React.FC<PDFEditorToolProps> = ({ mode = 'edit', onB
         isBold,
         isItalic,
         hasWhiteoutBg: false,
+      };
+      const updated = [...annotations, newAnn];
+      setAnnotations(updated);
+      setSelectedAnnId(newAnn.id);
+      setEditingAnnId(newAnn.id);
+      pushHistory(updated, extractedPageTexts);
+      setActiveTool('select');
+    } else if (activeTool === 'form_marks') {
+      const symbolMap = {
+        check: '✓',
+        cross: '✗',
+        dot: '●',
+        date: new Date().toLocaleDateString(),
+      };
+      const newAnn: PDFAnnotation = {
+        id: `mark_${Date.now()}`,
+        pageNumber: currentPage,
+        type: 'text',
+        content: symbolMap[selectedFormMark],
+        x: Math.max(1, Math.min(95, xPct)),
+        y: Math.max(1, Math.min(95, yPct)),
+        fontSize: selectedFormMark === 'date' ? 12 : 18,
+        fontFamily: 'Helvetica',
+        color: formMarkColor,
+        isBold: selectedFormMark !== 'date',
+        hasWhiteoutBg: false,
+      };
+      const updated = [...annotations, newAnn];
+      setAnnotations(updated);
+      setSelectedAnnId(newAnn.id);
+      pushHistory(updated, extractedPageTexts);
+    } else if (activeTool === 'link') {
+      const cleanUrl = linkUrl.trim();
+      const normalizedUrl = /^https?:\/\//i.test(cleanUrl) ? cleanUrl : `https://${cleanUrl || 'example.com'}`;
+      const newAnn: PDFAnnotation = {
+        id: `link_${Date.now()}`,
+        pageNumber: currentPage,
+        type: 'link',
+        content: linkLabel.trim() || normalizedUrl,
+        linkUrl: normalizedUrl,
+        x: Math.max(1, Math.min(90, xPct)),
+        y: Math.max(1, Math.min(94, yPct)),
+        fontSize: 13,
+        fontFamily: 'Helvetica',
+        color: '#2563eb',
       };
       const updated = [...annotations, newAnn];
       setAnnotations(updated);
@@ -829,7 +895,7 @@ export const PDFEditorTool: React.FC<PDFEditorToolProps> = ({ mode = 'edit', onB
         id: `note_${Date.now()}`,
         pageNumber: currentPage,
         type: 'text',
-        content: 'Sticky Note: Click to edit comment...',
+        content: 'Note: Double-click to edit...',
         x: Math.max(1, Math.min(80, xPct)),
         y: Math.max(1, Math.min(85, yPct)),
         fontSize: 12,
@@ -840,6 +906,7 @@ export const PDFEditorTool: React.FC<PDFEditorToolProps> = ({ mode = 'edit', onB
       const updated = [...annotations, newAnn];
       setAnnotations(updated);
       setSelectedAnnId(newAnn.id);
+      setEditingAnnId(newAnn.id);
       pushHistory(updated, extractedPageTexts);
       setActiveTool('select');
     }
@@ -926,6 +993,11 @@ export const PDFEditorTool: React.FC<PDFEditorToolProps> = ({ mode = 'edit', onB
         setDraggingAnnId(null);
         pushHistory(annotations, extractedPageTexts);
       }
+      if (resizingAnnId) {
+        setResizingAnnId(null);
+        setResizeOrigin(null);
+        pushHistory(annotations, extractedPageTexts);
+      }
     };
 
     window.addEventListener('mouseup', onWindowPointerUp);
@@ -934,11 +1006,12 @@ export const PDFEditorTool: React.FC<PDFEditorToolProps> = ({ mode = 'edit', onB
       window.removeEventListener('mouseup', onWindowPointerUp);
       window.removeEventListener('touchend', onWindowPointerUp);
     };
-  }, [isDrawing, currentDrawPoints, draggingAnnId, annotations, extractedPageTexts, activeTool, currentPage, highlightColor, drawColor, strokeWidth, highlightOpacity]);
+  }, [isDrawing, currentDrawPoints, draggingAnnId, resizingAnnId, annotations, extractedPageTexts, activeTool, currentPage, highlightColor, drawColor, strokeWidth, highlightOpacity]);
 
-  // Annotation dragging
+  // Annotation dragging & resizing
   const handleStartDrag = (id: string, e: React.MouseEvent) => {
     e.stopPropagation();
+    if (editingAnnId === id) return;
     if (activeTool === 'eraser') {
       deleteAnnotation(id);
       return;
@@ -960,7 +1033,32 @@ export const PDFEditorTool: React.FC<PDFEditorToolProps> = ({ mode = 'edit', onB
     });
   };
 
+  const handleStartResize = (id: string, e: React.MouseEvent) => {
+    e.stopPropagation();
+    const ann = annotations.find((a) => a.id === id);
+    if (!ann) return;
+    setResizingAnnId(id);
+    setResizeOrigin({
+      clientX: e.clientX,
+      clientY: e.clientY,
+      startW: ann.width || 18,
+      startH: ann.height || 10,
+    });
+  };
+
   const handleDragOver = (e: React.MouseEvent) => {
+    if (resizingAnnId && resizeOrigin && pdfCanvasRef.current) {
+      const rect = pdfCanvasRef.current.getBoundingClientRect();
+      const dxPct = ((e.clientX - resizeOrigin.clientX) / Math.max(rect.width, 1)) * 100;
+      const dyPct = ((e.clientY - resizeOrigin.clientY) / Math.max(rect.height, 1)) * 100;
+      const nextW = Math.max(3, Math.min(95, Number((resizeOrigin.startW + dxPct).toFixed(2))));
+      const nextH = Math.max(2, Math.min(95, Number((resizeOrigin.startH + dyPct).toFixed(2))));
+      setAnnotations((prev) =>
+        prev.map((ann) => (ann.id === resizingAnnId ? { ...ann, width: nextW, height: nextH } : ann))
+      );
+      return;
+    }
+
     if (!draggingAnnId || !pdfCanvasRef.current) return;
     const rect = pdfCanvasRef.current.getBoundingClientRect();
 
@@ -976,10 +1074,19 @@ export const PDFEditorTool: React.FC<PDFEditorToolProps> = ({ mode = 'edit', onB
   };
 
   const handleEndDrag = () => {
+    if (resizingAnnId) {
+      setResizingAnnId(null);
+      setResizeOrigin(null);
+      pushHistory(annotations, extractedPageTexts);
+    }
     if (draggingAnnId) {
       setDraggingAnnId(null);
       pushHistory(annotations, extractedPageTexts);
     }
+  };
+
+  const handleUpdateAnnotation = (id: string, updates: Partial<PDFAnnotation>) => {
+    setAnnotations((prev) => prev.map((ann) => (ann.id === id ? { ...ann, ...updates } : ann)));
   };
 
   // Delete Annotation
@@ -987,6 +1094,7 @@ export const PDFEditorTool: React.FC<PDFEditorToolProps> = ({ mode = 'edit', onB
     const updated = annotations.filter((a) => a.id !== id);
     setAnnotations(updated);
     if (selectedAnnId === id) setSelectedAnnId(null);
+    if (editingAnnId === id) setEditingAnnId(null);
     pushHistory(updated, extractedPageTexts);
   };
 
@@ -995,7 +1103,49 @@ export const PDFEditorTool: React.FC<PDFEditorToolProps> = ({ mode = 'edit', onB
     const updated = annotations.filter((a) => a.pageNumber !== currentPage);
     setAnnotations(updated);
     setSelectedAnnId(null);
+    setEditingAnnId(null);
     pushHistory(updated, extractedPageTexts);
+  };
+
+  // Direct Page Management (Rotate / Delete Current Page cleanly in PDF stream)
+  const handleRotateCurrentPage = async (degDelta: number) => {
+    if (!file || isProcessing) return;
+    setIsProcessing(true);
+    try {
+      const targetIdx = currentPage - 1;
+      const pagesInfo = Array.from({ length: numPages }, (_, i) => ({
+        pageIndex: i,
+        rotation: i === targetIdx ? degDelta : 0,
+      }));
+      const outBytes = await manipulatePDFPages(file, pagesInfo);
+      const nextFile = new File([outBytes], file.name, { type: 'application/pdf' });
+      const keepPage = currentPage;
+      await handleFileUpload(nextFile);
+      setCurrentPage(keepPage);
+    } catch (err: any) {
+      setErrorMsg(err?.message || 'Failed to rotate page.');
+      setIsProcessing(false);
+    }
+  };
+
+  const handleDeleteCurrentPage = async () => {
+    if (!file || isProcessing || numPages <= 1) return;
+    setIsProcessing(true);
+    try {
+      const targetIdx = currentPage - 1;
+      const pagesInfo = Array.from({ length: numPages }, (_, i) => ({
+        pageIndex: i,
+        rotation: 0,
+      })).filter((p) => p.pageIndex !== targetIdx);
+      const outBytes = await manipulatePDFPages(file, pagesInfo);
+      const nextFile = new File([outBytes], file.name, { type: 'application/pdf' });
+      const nextPage = Math.min(currentPage, numPages - 1);
+      await handleFileUpload(nextFile);
+      setCurrentPage(Math.max(1, nextPage));
+    } catch (err: any) {
+      setErrorMsg(err?.message || 'Failed to delete page.');
+      setIsProcessing(false);
+    }
   };
 
   // Signature Pad Generator
@@ -1438,6 +1588,34 @@ export const PDFEditorTool: React.FC<PDFEditorToolProps> = ({ mode = 'edit', onB
               <span className="text-[10px] mt-0.5">Shapes</span>
             </button>
 
+            {/* Forms / Quick Marks */}
+            <button
+              onClick={() => setActiveTool('form_marks')}
+              className={`flex flex-col items-center justify-center px-2.5 py-1 rounded-lg text-[11px] font-medium transition-all ${
+                activeTool === 'form_marks'
+                  ? 'bg-blue-50 text-blue-600 font-bold border border-blue-200'
+                  : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100'
+              }`}
+              title="Fill Forms (Checkmark, Cross, Dot, Date Stamp)"
+            >
+              <CheckSquare className="w-4 h-4" />
+              <span className="text-[10px] mt-0.5">Forms</span>
+            </button>
+
+            {/* Hyperlink */}
+            <button
+              onClick={() => setActiveTool('link')}
+              className={`flex flex-col items-center justify-center px-2.5 py-1 rounded-lg text-[11px] font-medium transition-all ${
+                activeTool === 'link'
+                  ? 'bg-blue-50 text-blue-600 font-bold border border-blue-200'
+                  : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100'
+              }`}
+              title="Add Clickable PDF Hyperlink"
+            >
+              <Link2 className="w-4 h-4" />
+              <span className="text-[10px] mt-0.5">Link</span>
+            </button>
+
             {/* Annotate */}
             <button
               onClick={() => setActiveTool('annotate')}
@@ -1821,13 +1999,73 @@ export const PDFEditorTool: React.FC<PDFEditorToolProps> = ({ mode = 'edit', onB
             </div>
           )}
 
+          {activeTool === 'form_marks' && (
+            <div className="flex items-center gap-3 flex-wrap">
+              <span className="font-semibold text-blue-700 bg-blue-100 px-2 py-0.5 rounded text-[11px] flex items-center gap-1">
+                <CheckSquare className="w-3 h-3" />
+                Form Marks
+              </span>
+              <div className="flex items-center bg-white border border-slate-300 rounded p-0.5 gap-1">
+                {[
+                  { id: 'check', label: '✓ Checkmark' },
+                  { id: 'cross', label: '✗ Cross' },
+                  { id: 'dot', label: '● Radio Dot' },
+                  { id: 'date', label: 'Today Date' },
+                ].map((m) => (
+                  <button
+                    key={m.id}
+                    type="button"
+                    onClick={() => setSelectedFormMark(m.id as 'check' | 'cross' | 'dot' | 'date')}
+                    className={`px-2 py-0.5 rounded text-[11px] font-bold transition-colors ${
+                      selectedFormMark === m.id ? 'bg-blue-600 text-white' : 'text-slate-600 hover:bg-slate-100'
+                    }`}
+                  >
+                    {m.label}
+                  </button>
+                ))}
+              </div>
+              <input
+                type="color"
+                value={formMarkColor}
+                onChange={(e) => setFormMarkColor(e.target.value)}
+                className="w-5 h-5 rounded border border-slate-300 cursor-pointer"
+                title="Mark Color"
+              />
+              <span className="text-[11px] text-slate-500">Click anywhere on document to stamp form mark.</span>
+            </div>
+          )}
+
+          {activeTool === 'link' && (
+            <div className="flex items-center gap-2.5 flex-wrap">
+              <span className="font-semibold text-blue-700 bg-blue-100 px-2 py-0.5 rounded text-[11px] flex items-center gap-1">
+                <Link2 className="w-3 h-3" />
+                Clickable Link
+              </span>
+              <input
+                type="text"
+                value={linkLabel}
+                onChange={(e) => setLinkLabel(e.target.value)}
+                placeholder="Link Label..."
+                className="px-2.5 py-1 bg-white border border-slate-300 rounded text-xs w-36 outline-none focus:border-blue-500"
+              />
+              <input
+                type="url"
+                value={linkUrl}
+                onChange={(e) => setLinkUrl(e.target.value)}
+                placeholder="https://example.com"
+                className="px-2.5 py-1 bg-white border border-slate-300 rounded text-xs w-56 outline-none focus:border-blue-500 font-mono"
+              />
+              <span className="text-[11px] text-slate-500">Click on PDF page to insert clickable hyperlink.</span>
+            </div>
+          )}
+
           {activeTool === 'annotate' && (
             <div className="flex items-center gap-2">
               <span className="font-semibold text-amber-800 bg-amber-100 px-2 py-0.5 rounded text-[11px] flex items-center gap-1">
                 <MessageSquare className="w-3 h-3" />
                 Sticky Note Tool
               </span>
-              <span className="text-slate-500 text-[11px]">Click anywhere on document to place a comment note.</span>
+              <span className="text-slate-500 text-[11px]">Click anywhere on document to place a comment note (double-click to edit).</span>
             </div>
           )}
         </div>
@@ -1844,22 +2082,47 @@ export const PDFEditorTool: React.FC<PDFEditorToolProps> = ({ mode = 'edit', onB
             }`}
           >
             {/* Manage Pages Header Button */}
-            <div className="p-2 border-b border-slate-200 flex items-center justify-between">
+            <div className="p-2 border-b border-slate-200 flex items-center justify-between gap-1">
               {sidebarOpen ? (
                 <div className="flex items-center gap-1.5 text-xs font-bold text-slate-800">
                   <FileText className="w-4 h-4 text-blue-600" />
-                  <span>Manage Pages</span>
+                  <span>Pages</span>
                 </div>
               ) : (
                 <FileText className="w-4 h-4 text-blue-600 mx-auto" />
               )}
 
-              <button
-                onClick={() => setSidebarOpen(!sidebarOpen)}
-                className="p-1 rounded text-slate-400 hover:text-slate-700 hover:bg-slate-100"
-              >
-                {sidebarOpen ? <ChevronLeft className="w-4 h-4" /> : <ChevronRight className="w-4 h-4" />}
-              </button>
+              <div className="flex items-center gap-0.5">
+                {sidebarOpen && (
+                  <>
+                    <button
+                      type="button"
+                      onClick={() => handleRotateCurrentPage(90)}
+                      disabled={isProcessing}
+                      className="p-1 rounded text-slate-500 hover:text-blue-600 hover:bg-blue-50 disabled:opacity-30 cursor-pointer"
+                      title={`Rotate Page ${currentPage} by 90°`}
+                    >
+                      <RotateCw className="w-3.5 h-3.5" />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={handleDeleteCurrentPage}
+                      disabled={isProcessing || numPages <= 1}
+                      className="p-1 rounded text-slate-500 hover:text-rose-600 hover:bg-rose-50 disabled:opacity-30 cursor-pointer"
+                      title={`Delete Page ${currentPage}`}
+                    >
+                      <Trash2 className="w-3.5 h-3.5" />
+                    </button>
+                  </>
+                )}
+                <button
+                  onClick={() => setSidebarOpen(!sidebarOpen)}
+                  className="p-1 rounded text-slate-400 hover:text-slate-700 hover:bg-slate-100 cursor-pointer"
+                  title={sidebarOpen ? 'Collapse Pages' : 'Expand Pages'}
+                >
+                  {sidebarOpen ? <ChevronLeft className="w-4 h-4" /> : <ChevronRight className="w-4 h-4" />}
+                </button>
+              </div>
             </div>
 
             {/* Page Thumbnails List */}
@@ -2160,11 +2423,25 @@ export const PDFEditorTool: React.FC<PDFEditorToolProps> = ({ mode = 'edit', onB
                 {activePageAnnotations.map((ann) => {
                   const isSelected = selectedAnnId === ann.id;
                   const isEraser = activeTool === 'eraser';
+                  const isEditingAnn = editingAnnId === ann.id;
+                  const isResizable =
+                    ann.type === 'shape' ||
+                    ann.type === 'whiteout' ||
+                    ann.type === 'image' ||
+                    ann.type === 'signature' ||
+                    ann.type === 'stamp';
 
                   return (
                     <div
                       key={ann.id}
                       onMouseDown={(e) => handleStartDrag(ann.id, e)}
+                      onDoubleClick={(e) => {
+                        if (ann.type === 'text' || ann.type === 'link') {
+                          e.stopPropagation();
+                          setSelectedAnnId(ann.id);
+                          setEditingAnnId(ann.id);
+                        }
+                      }}
                       onClick={(e) => {
                         e.stopPropagation();
                         if (isEraser) {
@@ -2202,28 +2479,128 @@ export const PDFEditorTool: React.FC<PDFEditorToolProps> = ({ mode = 'edit', onB
                         </button>
                       )}
 
-                      {/* Text Annotation */}
-                      {ann.type === 'text' && (
+                      {/* Bottom-right Drag Resize Handle for boxes, shapes, whiteouts & signatures */}
+                      {isSelected && !isEraser && isResizable && (
                         <div
-                          className={`p-1 select-text ${
-                            ann.hasWhiteoutBg ? 'bg-white rounded shadow-2xs border border-amber-300' : ''
-                          }`}
-                          style={{
-                            fontSize: `${(ann.fontSize || 14) * renderedScale}px`,
-                            color: ann.color || '#111827',
-                            fontWeight: ann.isBold ? 'bold' : 'normal',
-                            fontStyle: ann.isItalic ? 'italic' : 'normal',
-                            fontFamily:
-                              ann.fontFamily === 'Times-Roman'
-                                ? '"Times New Roman", Times, Georgia, serif'
-                                : ann.fontFamily === 'Courier'
-                                ? '"Courier New", Courier, monospace'
-                                : 'Helvetica, Arial, -apple-system, BlinkMacSystemFont, sans-serif',
-                          }}
-                        >
-                          {ann.content}
-                        </div>
+                          onMouseDown={(e) => handleStartResize(ann.id, e)}
+                          className="absolute -bottom-1.5 -right-1.5 w-3.5 h-3.5 bg-blue-600 border-2 border-white rounded-xs shadow cursor-nwse-resize z-30"
+                          title="Drag to resize"
+                        />
                       )}
+
+                      {/* Text / Sticky Note / Form Mark Annotation (Double-click to edit inline) */}
+                      {ann.type === 'text' &&
+                        (isEditingAnn ? (
+                          <div
+                            onMouseDown={(e) => e.stopPropagation()}
+                            onClick={(e) => e.stopPropagation()}
+                            className="bg-white border-2 border-blue-500 rounded-lg p-1.5 shadow-lg space-y-1.5 min-w-[180px]"
+                          >
+                            <input
+                              type="text"
+                              autoFocus
+                              value={ann.content || ''}
+                              onChange={(e) => handleUpdateAnnotation(ann.id, { content: e.target.value })}
+                              onKeyDown={(e) => {
+                                if (e.key === 'Enter' || e.key === 'Escape') {
+                                  setEditingAnnId(null);
+                                  pushHistory(annotations, extractedPageTexts);
+                                }
+                              }}
+                              className="w-full px-2 py-1 text-xs border border-slate-300 rounded outline-none text-slate-900"
+                            />
+                            <div className="flex items-center justify-between gap-2 text-[10px]">
+                              <div className="flex items-center gap-1">
+                                {['#0f172a', '#2563eb', '#dc2626', '#16a34a', '#854d0e'].map((c) => (
+                                  <button
+                                    key={c}
+                                    type="button"
+                                    onClick={() => handleUpdateAnnotation(ann.id, { color: c })}
+                                    className="w-3.5 h-3.5 rounded-full border border-slate-300 cursor-pointer"
+                                    style={{ backgroundColor: c }}
+                                  />
+                                ))}
+                              </div>
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  setEditingAnnId(null);
+                                  pushHistory(annotations, extractedPageTexts);
+                                }}
+                                className="px-2 py-0.5 rounded bg-blue-600 text-white font-bold cursor-pointer"
+                              >
+                                Done
+                              </button>
+                            </div>
+                          </div>
+                        ) : (
+                          <div
+                            className={`p-1 select-text cursor-move ${
+                              ann.hasWhiteoutBg ? 'bg-amber-50 rounded shadow-2xs border border-amber-300 px-2 py-1' : ''
+                            }`}
+                            style={{
+                              fontSize: `${(ann.fontSize || 14) * renderedScale}px`,
+                              color: ann.color || '#111827',
+                              fontWeight: ann.isBold ? 'bold' : 'normal',
+                              fontStyle: ann.isItalic ? 'italic' : 'normal',
+                              fontFamily:
+                                ann.fontFamily === 'Times-Roman'
+                                  ? '"Times New Roman", Times, Georgia, serif'
+                                  : ann.fontFamily === 'Courier'
+                                  ? '"Courier New", Courier, monospace'
+                                  : 'Helvetica, Arial, -apple-system, BlinkMacSystemFont, sans-serif',
+                            }}
+                            title="Double-click to edit text"
+                          >
+                            {ann.content}
+                          </div>
+                        ))}
+
+                      {/* Clickable Link Annotation */}
+                      {ann.type === 'link' &&
+                        (isEditingAnn ? (
+                          <div
+                            onMouseDown={(e) => e.stopPropagation()}
+                            onClick={(e) => e.stopPropagation()}
+                            className="bg-white border-2 border-blue-500 rounded-lg p-2 shadow-lg space-y-1.5 min-w-[210px]"
+                          >
+                            <input
+                              type="text"
+                              autoFocus
+                              value={ann.content || ''}
+                              onChange={(e) => handleUpdateAnnotation(ann.id, { content: e.target.value })}
+                              placeholder="Link text"
+                              className="w-full px-2 py-1 text-xs border border-slate-300 rounded outline-none text-slate-900"
+                            />
+                            <input
+                              type="url"
+                              value={ann.linkUrl || ''}
+                              onChange={(e) => handleUpdateAnnotation(ann.id, { linkUrl: e.target.value })}
+                              placeholder="https://..."
+                              className="w-full px-2 py-1 text-xs border border-slate-300 rounded outline-none font-mono text-slate-900"
+                            />
+                            <div className="flex justify-end">
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  setEditingAnnId(null);
+                                  pushHistory(annotations, extractedPageTexts);
+                                }}
+                                className="px-2.5 py-0.5 rounded bg-blue-600 text-white text-[10px] font-bold cursor-pointer"
+                              >
+                                Save Link
+                              </button>
+                            </div>
+                          </div>
+                        ) : (
+                          <div
+                            className="p-0.5 text-blue-600 underline cursor-move whitespace-nowrap"
+                            style={{ fontSize: `${(ann.fontSize || 13) * renderedScale}px` }}
+                            title={`Links to ${ann.linkUrl || ''} (double-click to edit)`}
+                          >
+                            {ann.content}
+                          </div>
+                        ))}
 
                       {/* Whiteout Patch */}
                       {ann.type === 'whiteout' && (

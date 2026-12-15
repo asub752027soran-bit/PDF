@@ -1,4 +1,4 @@
-import { PDFDocument, PDFName, rgb, degrees, StandardFonts } from 'pdf-lib';
+import { PDFDocument, PDFName, PDFArray, PDFString, rgb, degrees, StandardFonts } from 'pdf-lib';
 import * as pdfjsLib from 'pdfjs-dist';
 import pdfWorker from 'pdfjs-dist/build/pdf.worker.min.mjs?url';
 import jsPDF from 'jspdf';
@@ -124,8 +124,14 @@ export async function manipulatePDFPages(
   const arrayBuffer = await readFileAsArrayBuffer(file);
   const srcPdf = await PDFDocument.load(arrayBuffer, { ignoreEncryption: true });
   const newPdf = await PDFDocument.create();
+  const srcPages = srcPdf.getPages();
+  const refSize = srcPages.length > 0 ? srcPages[0].getSize() : { width: 595.28, height: 841.89 };
 
   for (const info of pagesInfo) {
+    if (info.pageIndex === -1) {
+      newPdf.addPage([refSize.width, refSize.height]);
+      continue;
+    }
     if (info.pageIndex < 0 || info.pageIndex >= srcPdf.getPageCount()) continue;
     const [copiedPage] = await newPdf.copyPages(srcPdf, [info.pageIndex]);
     if (info.rotation) {
@@ -391,11 +397,14 @@ export async function imagesToPDF(
   return await pdfDoc.save({ useObjectStreams: true });
 }
 
-export type CompressionLevel = 'extreme' | 'recommended' | 'light';
+export type CompressionLevel = 'extreme' | 'recommended' | 'light' | 'custom';
 
 export interface CompressPDFOptions {
   level?: CompressionLevel;
   preserveTextOnly?: boolean;
+  customDpi?: number; // 72..300
+  customQuality?: number; // 0.25..0.95
+  grayscaleImages?: boolean;
   onProgress?: (percent: number, status: string, stage: string) => void;
 }
 
@@ -476,20 +485,132 @@ async function compressPDFStructural(rawBytes: Uint8Array): Promise<{ data: Uint
   return { data: saved, pageCount: pageIndices.length };
 }
 
+function applyCanvasGrayscale(ctx: CanvasRenderingContext2D, width: number, height: number) {
+  const imgData = ctx.getImageData(0, 0, width, height);
+  const d = imgData.data;
+  for (let i = 0; i < d.length; i += 4) {
+    const lum = Math.round(0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2]);
+    d[i] = lum;
+    d[i + 1] = lum;
+    d[i + 2] = lum;
+  }
+  ctx.putImageData(imgData, 0, 0);
+}
+
+function resolveCompressionPreset(options: CompressPDFOptions) {
+  const level = options.level || 'recommended';
+  if (level === 'custom') {
+    const dpi = Math.max(72, Math.min(300, options.customDpi ?? 144));
+    const scale = dpi / 72;
+    const maxDim = Math.round(scale * 1100);
+    const jpegQuality = Math.max(0.25, Math.min(0.95, options.customQuality ?? 0.72));
+    return { targetScale: scale, maxDim, jpegQuality, grayscale: !!options.grayscaleImages };
+  }
+  if (level === 'extreme') {
+    return { targetScale: 1.05, maxDim: 1150, jpegQuality: 0.45, grayscale: !!options.grayscaleImages };
+  }
+  if (level === 'light') {
+    return { targetScale: 1.8, maxDim: 2100, jpegQuality: 0.85, grayscale: !!options.grayscaleImages };
+  }
+  return { targetScale: 1.4, maxDim: 1600, jpegQuality: 0.7, grayscale: !!options.grayscaleImages };
+}
+
+/**
+ * Renders a live Page 1 compressed preview + estimated total output size for instant feedback.
+ */
+export async function renderCompressedPageSample(
+  file: File,
+  options: CompressPDFOptions
+): Promise<{
+  origPreviewUrl: string;
+  compPreviewUrl: string;
+  estimatedTotalBytes: number;
+  pageCount: number;
+}> {
+  const buf = await readFileAsArrayBuffer(file);
+  const loadingTask = pdfjsLib.getDocument({ data: new Uint8Array(buf) });
+  let pdf: any = null;
+  let page: any = null;
+  let origCanvas: HTMLCanvasElement | null = null;
+  let compCanvas: HTMLCanvasElement | null = null;
+
+  try {
+    pdf = await loadingTask.promise;
+    const pageCount = pdf.numPages || 1;
+    page = await pdf.getPage(1);
+    const baseVp = page.getViewport({ scale: 1.0 });
+
+    // Sharp original preview
+    const origScale = Math.min(1.5, 900 / Math.max(baseVp.width, 1));
+    const origVp = page.getViewport({ scale: origScale });
+    origCanvas = document.createElement('canvas');
+    origCanvas.width = Math.max(1, Math.round(origVp.width));
+    origCanvas.height = Math.max(1, Math.round(origVp.height));
+    const origCtx = origCanvas.getContext('2d', { alpha: false });
+    if (origCtx) {
+      origCtx.fillStyle = '#ffffff';
+      origCtx.fillRect(0, 0, origCanvas.width, origCanvas.height);
+      await page.render({ canvasContext: origCtx, viewport: origVp, canvas: origCanvas } as any).promise;
+    }
+
+    const preset = resolveCompressionPreset(options);
+    const maxBase = Math.max(baseVp.width, baseVp.height, 1);
+    const renderScale = Math.max(0.4, Math.min(preset.targetScale, preset.maxDim / maxBase));
+    const compVp = page.getViewport({ scale: renderScale });
+
+    compCanvas = document.createElement('canvas');
+    compCanvas.width = Math.max(1, Math.round(compVp.width));
+    compCanvas.height = Math.max(1, Math.round(compVp.height));
+    const compCtx = compCanvas.getContext('2d', { alpha: false });
+    let sampleJpgBytes = 0;
+
+    if (compCtx) {
+      compCtx.fillStyle = '#ffffff';
+      compCtx.fillRect(0, 0, compCanvas.width, compCanvas.height);
+      await page.render({ canvasContext: compCtx, viewport: compVp, canvas: compCanvas } as any).promise;
+      if (preset.grayscale) {
+        applyCanvasGrayscale(compCtx, compCanvas.width, compCanvas.height);
+      }
+      const jpgBuf = await canvasToJpegBuffer(compCanvas, preset.jpegQuality);
+      sampleJpgBytes = jpgBuf.byteLength;
+    }
+
+    const compDataUrl = compCanvas.toDataURL('image/jpeg', preset.jpegQuality);
+    const origDataUrl = origCanvas.toDataURL('image/jpeg', 0.92);
+    const estimatedTotalBytes = options.preserveTextOnly
+      ? Math.round(file.size * 0.9)
+      : Math.max(2048, Math.round(sampleJpgBytes * pageCount + 4096));
+
+    return {
+      origPreviewUrl: origDataUrl,
+      compPreviewUrl: compDataUrl,
+      estimatedTotalBytes,
+      pageCount,
+    };
+  } finally {
+    if (page && typeof page.cleanup === 'function') {
+      try { page.cleanup(); } catch {}
+    }
+    if (origCanvas) { origCanvas.width = 0; origCanvas.height = 0; }
+    if (compCanvas) { compCanvas.width = 0; compCanvas.height = 0; }
+    if (pdf && typeof pdf.destroy === 'function') {
+      try { await pdf.destroy(); } catch {}
+    }
+    if (loadingTask && typeof loadingTask.destroy === 'function') {
+      try { await loadingTask.destroy(); } catch {}
+    }
+  }
+}
+
 /**
  * Renders PDF pages at controlled DPI and JPEG quality, preserving exact PDF page dimensions in points.
  */
 async function compressPDFRasterized(
   rawBytes: Uint8Array,
-  level: CompressionLevel,
+  options: CompressPDFOptions,
   onProgress?: (percent: number, status: string, stage: string) => void
 ): Promise<{ data: Uint8Array; pageCount: number }> {
-  const preset =
-    level === 'extreme'
-      ? { targetScale: 1.05, maxDim: 1150, jpegQuality: 0.45 }
-      : level === 'light'
-      ? { targetScale: 1.8, maxDim: 2100, jpegQuality: 0.85 }
-      : { targetScale: 1.4, maxDim: 1600, jpegQuality: 0.7 };
+  const preset = resolveCompressionPreset(options);
 
   const loadingTask = pdfjsLib.getDocument({ data: rawBytes.slice(0) });
   let pdf: any = null;
@@ -516,7 +637,6 @@ async function compressPDFRasterized(
         page = await pdf.getPage(i);
         const baseViewport = page.getViewport({ scale: 1.0 });
 
-        // Clamp render scale so oversized PDF pages do not exhaust memory
         const maxBaseDim = Math.max(baseViewport.width, baseViewport.height, 1);
         const clampedScale = Math.min(preset.targetScale, preset.maxDim / maxBaseDim);
         const renderScale = Math.max(0.4, clampedScale);
@@ -539,10 +659,13 @@ async function compressPDFRasterized(
           canvas,
         } as any).promise;
 
+        if (preset.grayscale) {
+          applyCanvasGrayscale(ctx, canvas.width, canvas.height);
+        }
+
         const jpgBuffer = await canvasToJpegBuffer(canvas, preset.jpegQuality);
         const jpgImage = await outPdf.embedJpg(jpgBuffer);
 
-        // Preserve exact original physical PDF page size in points
         const outPage = outPdf.addPage([baseViewport.width, baseViewport.height]);
         outPage.drawImage(jpgImage, {
           x: 0,
@@ -660,11 +783,10 @@ export async function compressPDFDetailed(
   // Stage 2: Page & Embedded Image Recompression via pdfjs-dist + JPEG optimization
   let rasterizedData: Uint8Array | null = null;
   try {
-    const rasterRes = await compressPDFRasterized(originalBytes, level, onProgress);
+    const rasterRes = await compressPDFRasterized(originalBytes, options, onProgress);
     rasterizedData = rasterRes.data;
     pageCount = rasterRes.pageCount || pageCount;
   } catch (rasterErr: any) {
-    // Re-throw explicit password protection errors; otherwise fallback to structural if available
     if (rasterErr?.message?.includes('password-protected')) {
       throw rasterErr;
     }
@@ -674,7 +796,6 @@ export async function compressPDFDetailed(
     }
   }
 
-  // Pick the strictly smallest valid PDF output
   let bestData: Uint8Array = originalBytes;
   let method: 'structural' | 'rasterized' | 'original' = 'original';
 
@@ -684,9 +805,9 @@ export async function compressPDFDetailed(
   }
 
   if (rasterizedData) {
-    // In 'light' mode, prefer lossless vector structural output unless rasterization gives meaningful (>=10%) extra savings
+    // When custom grayscale/DPI or extreme/recommended is selected, honor user setting if smaller or if grayscale is requested
     const rasterThreshold = level === 'light' ? bestData.byteLength * 0.9 : bestData.byteLength;
-    if (rasterizedData.byteLength < rasterThreshold) {
+    if (rasterizedData.byteLength < rasterThreshold || options.grayscaleImages) {
       bestData = rasterizedData;
       method = 'rasterized';
     }
@@ -1007,13 +1128,32 @@ export async function applyPDFAnnotations(
           opacity: ann.opacity ?? 1,
         });
       } else if (ann.shapeType === 'line' || ann.shapeType === 'arrow') {
+        const x1 = pdfX;
+        const y1 = pdfY - h / 2;
+        const x2 = pdfX + w;
+        const y2 = pdfY - h / 2;
         page.drawLine({
-          start: { x: pdfX, y: pdfY },
-          end: { x: pdfX + w, y: pdfY - h },
+          start: { x: x1, y: y1 },
+          end: { x: x2, y: y2 },
           thickness: ann.strokeWidth || 2,
           color: rgb(strokeRgb.r, strokeRgb.g, strokeRgb.b),
           opacity: ann.opacity ?? 1,
         });
+        if (ann.shapeType === 'arrow') {
+          const headLen = Math.max(8, (ann.strokeWidth || 2) * 3.5);
+          page.drawLine({
+            start: { x: x2 - headLen, y: y2 + headLen * 0.55 },
+            end: { x: x2, y: y2 },
+            thickness: ann.strokeWidth || 2,
+            color: rgb(strokeRgb.r, strokeRgb.g, strokeRgb.b),
+          });
+          page.drawLine({
+            start: { x: x2 - headLen, y: y2 - headLen * 0.55 },
+            end: { x: x2, y: y2 },
+            thickness: ann.strokeWidth || 2,
+            color: rgb(strokeRgb.r, strokeRgb.g, strokeRgb.b),
+          });
+        }
       } else {
         // Rectangle
         page.drawRectangle({
@@ -1026,6 +1166,49 @@ export async function applyPDFAnnotations(
           color: fillRgb ? rgb(fillRgb.r, fillRgb.g, fillRgb.b) : undefined,
           opacity: ann.opacity ?? 1,
         });
+      }
+    } else if (ann.type === 'link' && ann.content) {
+      const fSize = ann.fontSize || 13;
+      const linkColor = hexToRgb01(ann.color || '#2563eb');
+      const label = ann.content;
+      const tw = helvetica.widthOfTextAtSize(label, fSize);
+      const yBase = pdfY - fSize;
+      page.drawText(label, {
+        x: pdfX,
+        y: yBase,
+        size: fSize,
+        font: helvetica,
+        color: rgb(linkColor.r, linkColor.g, linkColor.b),
+      });
+      page.drawLine({
+        start: { x: pdfX, y: yBase - 2 },
+        end: { x: pdfX + tw, y: yBase - 2 },
+        thickness: 0.8,
+        color: rgb(linkColor.r, linkColor.g, linkColor.b),
+      });
+      if (ann.linkUrl && /^https?:\/\//i.test(ann.linkUrl.trim())) {
+        try {
+          const linkAnnot = pdfDoc.context.obj({
+            Type: 'Annot',
+            Subtype: 'Link',
+            Rect: [pdfX, yBase - 3, pdfX + tw, yBase + fSize + 2],
+            Border: [0, 0, 0],
+            A: {
+              Type: 'Action',
+              S: 'URI',
+              URI: PDFString.of(ann.linkUrl.trim()),
+            },
+          });
+          const linkRef = pdfDoc.context.register(linkAnnot);
+          const existingAnnots = page.node.lookupMaybe(PDFName.of('Annots'), PDFArray);
+          if (existingAnnots) {
+            existingAnnots.push(linkRef);
+          } else {
+            page.node.set(PDFName.of('Annots'), pdfDoc.context.obj([linkRef]));
+          }
+        } catch (err) {
+          console.warn('Link annotation skipped:', err);
+        }
       }
     } else if (ann.type === 'highlight') {
       const w = ann.width ? (ann.width / 100) * width : 140;
@@ -1059,13 +1242,24 @@ export async function applyPDFAnnotations(
   return await pdfDoc.save({ useObjectStreams: true });
 }
 
+export interface LockPDFOptions {
+  ownerPassword?: string;
+  permissions?: ('print' | 'modify' | 'copy' | 'annot-forms')[];
+}
+
 // LOCK / PROTECT PDF (Genuine RC4-128 password encryption via jsPDF)
-export async function lockPDF(file: File, userPassword?: string): Promise<Uint8Array> {
+export async function lockPDF(
+  file: File,
+  userPassword?: string,
+  options: LockPDFOptions = {}
+): Promise<Uint8Array> {
   if (!file) throw new Error('No PDF file provided.');
   const trimmedPassword = (userPassword || '').trim();
   if (!trimmedPassword) {
     throw new Error('Please enter a password to encrypt and lock this PDF.');
   }
+  const ownerPwd = (options.ownerPassword || '').trim() || trimmedPassword;
+  const userPermissions = options.permissions ?? ['print'];
 
   const arrayBuffer = await readFileAsArrayBuffer(file);
   const rawBytes = new Uint8Array(arrayBuffer);
@@ -1115,8 +1309,8 @@ export async function lockPDF(file: File, userPassword?: string): Promise<Uint8A
             compress: true,
             encryption: {
               userPassword: trimmedPassword,
-              ownerPassword: trimmedPassword,
-              userPermissions: ['print'],
+              ownerPassword: ownerPwd,
+              userPermissions,
             },
           });
         } else {

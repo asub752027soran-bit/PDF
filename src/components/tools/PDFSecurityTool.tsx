@@ -74,6 +74,10 @@ export const PDFSecurityTool: React.FC<PDFSecurityToolProps> = ({ mode, onBack, 
   // Lock State
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
+  const [ownerPassword, setOwnerPassword] = useState('');
+  const [allowPrint, setAllowPrint] = useState(true);
+  const [allowCopy, setAllowCopy] = useState(false);
+  const [allowModify, setAllowModify] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
 
   // Unlock State
@@ -426,8 +430,16 @@ export const PDFSecurityTool: React.FC<PDFSecurityToolProps> = ({ mode, onBack, 
     });
 
     try {
+      const permissions: ('print' | 'modify' | 'copy' | 'annot-forms')[] = [];
+      if (allowPrint) permissions.push('print');
+      if (allowCopy) permissions.push('copy');
+      if (allowModify) permissions.push('modify', 'annot-forms');
+
       updateProgress(40, 'Encrypting page content and security permissions...', 'PDF Encryption');
-      const lockedBytes = await lockPDF(file, password);
+      const lockedBytes = await lockPDF(file, password, {
+        ownerPassword: ownerPassword.trim() || undefined,
+        permissions,
+      });
 
       updateProgress(90, 'Packaging locked document...', 'Finalizing Locked PDF');
       const blob = new Blob([lockedBytes], { type: 'application/pdf' });
@@ -1048,6 +1060,54 @@ export const PDFSecurityTool: React.FC<PDFSecurityToolProps> = ({ mode, onBack, 
                     placeholder="Re-enter password..."
                     className="w-full px-3.5 py-3 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 font-bold text-xs text-slate-900 dark:text-white outline-none focus:border-indigo-500"
                   />
+                </div>
+
+                <div>
+                  <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">
+                    Owner / Permissions Password (Optional)
+                  </label>
+                  <input
+                    type={showPassword ? 'text' : 'password'}
+                    value={ownerPassword}
+                    onChange={(e) => setOwnerPassword(e.target.value)}
+                    placeholder="Optional separate admin password to bypass restrictions..."
+                    className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 font-semibold text-xs text-slate-900 dark:text-white outline-none focus:border-indigo-500"
+                  />
+                </div>
+
+                <div className="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 space-y-2.5 text-xs">
+                  <span className="block font-bold text-slate-800 dark:text-slate-200">
+                    Document Restrictions &amp; Permissions
+                  </span>
+                  <div className="flex flex-wrap gap-4">
+                    <label className="flex items-center gap-2 font-semibold text-slate-700 dark:text-slate-300 cursor-pointer">
+                      <input
+                        type="checkbox"
+                        checked={allowPrint}
+                        onChange={(e) => setAllowPrint(e.target.checked)}
+                        className="rounded border-slate-300 text-indigo-600"
+                      />
+                      Allow Printing
+                    </label>
+                    <label className="flex items-center gap-2 font-semibold text-slate-700 dark:text-slate-300 cursor-pointer">
+                      <input
+                        type="checkbox"
+                        checked={allowCopy}
+                        onChange={(e) => setAllowCopy(e.target.checked)}
+                        className="rounded border-slate-300 text-indigo-600"
+                      />
+                      Allow Copying Content
+                    </label>
+                    <label className="flex items-center gap-2 font-semibold text-slate-700 dark:text-slate-300 cursor-pointer">
+                      <input
+                        type="checkbox"
+                        checked={allowModify}
+                        onChange={(e) => setAllowModify(e.target.checked)}
+                        className="rounded border-slate-300 text-indigo-600"
+                      />
+                      Allow Editing &amp; Annotations
+                    </label>
+                  </div>
                 </div>
 
                 <div className="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-[11px] text-slate-500 space-y-1">

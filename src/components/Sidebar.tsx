@@ -68,7 +68,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
                 }`}
               >
                 <div className="flex items-center gap-2 truncate">
-                  <span className="w-2 h-2 rounded-full bg-blue-600 animate-pulse shrink-0" />
+                  <span className="text-[10px] font-mono tabular-nums opacity-60 shrink-0">{idx + 1}.</span>
                   <span className="truncate">{getToolName(tool.id, tool.name)}</span>
                 </div>
               </a>
