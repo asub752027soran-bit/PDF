@@ -65,6 +65,21 @@ export interface PDFAnnotation {
   stampType?: string;
   shapeType?: 'rectangle' | 'circle' | 'arrow' | 'line';
   points?: { x: number; y: number }[]; // For freehand draw
+  rotation?: number; // Degrees
+}
+
+export interface AcroFormFieldItem {
+  id: string;
+  pageNumber: number;
+  fieldName: string;
+  fieldType: 'text' | 'checkbox' | 'dropdown';
+  x: number; // % 0..100
+  y: number; // % 0..100
+  width: number; // %
+  height: number; // %
+  value: string | boolean;
+  options?: string[];
+  multiLine?: boolean;
 }
 
 export interface EditablePdfText {

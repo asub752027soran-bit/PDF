@@ -851,11 +851,13 @@ function hexToRgb01(hex: string = '#000000'): { r: number; g: number; b: number 
   return { r: 0.1, g: 0.1, b: 0.1 };
 }
 
-// EDIT PDF WITH ANNOTATIONS & DIRECT TEXT EDITS
+// EDIT PDF WITH ANNOTATIONS, DIRECT TEXT EDITS & ACROFORM FIELD UPDATES
 export async function applyPDFAnnotations(
   file: File,
   annotations: PDFAnnotation[],
-  editedTexts: EditablePdfText[] = []
+  editedTexts: EditablePdfText[] = [],
+  formUpdates: Record<string, string | boolean> = {},
+  options: { flattenForms?: boolean } = {}
 ): Promise<Uint8Array> {
   if (!file) throw new Error('No PDF file provided.');
   const arrayBuffer = await readFileAsArrayBuffer(file);
@@ -1042,22 +1044,31 @@ export async function applyPDFAnnotations(
       const fSize = ann.fontSize || 16;
       const textWidth = selectedFont.widthOfTextAtSize(ann.content, fSize);
       const textHeight = selectedFont.heightAtSize(fSize);
+      const yText = pdfY - fSize * 0.92;
 
-      if (ann.hasWhiteoutBg) {
+      if (ann.hasWhiteoutBg || ann.fillColor) {
+        const bgRgb = ann.fillColor ? hexToRgb01(ann.fillColor) : { r: 1, g: 1, b: 1 };
         page.drawRectangle({
           x: pdfX - 4,
-          y: pdfY - 3,
-          width: textWidth + 8,
-          height: textHeight + 6,
-          color: rgb(1, 1, 1),
-          opacity: 1,
+          y: yText - 4,
+          width: Math.max(textWidth + 10, ann.width ? (ann.width / 100) * width : 0),
+          height: textHeight + 8,
+          color: rgb(bgRgb.r, bgRgb.g, bgRgb.b),
+          opacity: ann.opacity ?? 1,
         });
+      }
+
+      let drawX = pdfX;
+      if (ann.width && ann.textAlign) {
+        const boxW = (ann.width / 100) * width;
+        if (ann.textAlign === 'center') drawX = pdfX + Math.max(0, (boxW - textWidth) / 2);
+        else if (ann.textAlign === 'right') drawX = pdfX + Math.max(0, boxW - textWidth);
       }
 
       const colorRgb = hexToRgb01(ann.color || '#1e293b');
       page.drawText(ann.content, {
-        x: pdfX,
-        y: pdfY,
+        x: drawX,
+        y: yText,
         size: fSize,
         font: selectedFont,
         color: rgb(colorRgb.r, colorRgb.g, colorRgb.b),
@@ -1236,6 +1247,41 @@ export async function applyPDFAnnotations(
           opacity: ann.opacity ?? 1,
         });
       }
+    }
+  }
+
+  // 3. Apply filled AcroForm field values & optional flattening
+  const hasFormUpdates = Object.keys(formUpdates).length > 0;
+  if (hasFormUpdates || options.flattenForms) {
+    try {
+      const form = pdfDoc.getForm();
+      for (const [fieldName, val] of Object.entries(formUpdates)) {
+        try {
+          const field = form.getField(fieldName);
+          const ctor = field.constructor?.name || '';
+          if (typeof val === 'boolean' || ctor.includes('CheckBox')) {
+            const cb = form.getCheckBox(fieldName);
+            if (val) cb.check();
+            else cb.uncheck();
+          } else if (ctor.includes('Dropdown')) {
+            const dd = form.getDropdown(fieldName);
+            if (String(val)) dd.select(String(val));
+          } else if (ctor.includes('OptionList')) {
+            const ol = form.getOptionList(fieldName);
+            if (String(val)) ol.select(String(val));
+          } else {
+            const tf = form.getTextField(fieldName);
+            tf.setText(String(val));
+          }
+        } catch {
+          // Field not writable or mismatched type; ignore safely
+        }
+      }
+      if (options.flattenForms) {
+        form.flatten();
+      }
+    } catch {
+      // PDF has no AcroForm dictionary
     }
   }
 
